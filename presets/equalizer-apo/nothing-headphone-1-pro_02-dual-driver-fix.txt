@@ -1,0 +1,17 @@
+# =====================================================================
+# NOTHING AUDIO HUB v1.1 — Equalizer APO Parametric EQ Profile
+# Author: MRSOLDZ.STUDIO (Independent Community Project)
+# Device: Nothing Headphone (1) Pro (Over-Ear | 3-Driver: 40mm Bass (20Hz-10kHz) + PEN (5-15kHz) + xMEMS (10-40kHz))
+# Preset: 02 DUAL-DRIVER FIX
+# Acoustic Target: Community 8-band fix for main + precision drivers; tightens 80Hz/250Hz/1kHz, lifts 1.6kHz & 4kHz Q4, cuts 5.1kHz Q2 & 9kHz.
+# Baseline: SoundGuys B&K 5128 Lab Measurement (Score 8.4/10)
+# =====================================================================
+Preamp: -1.9 dB
+Filter 1: ON PK Fc 80 Hz Gain -1.8 dB Q 1.40
+Filter 2: ON PK Fc 250 Hz Gain -1.5 dB Q 1.50
+Filter 3: ON PK Fc 1000 Hz Gain -1.2 dB Q 1.60
+Filter 4: ON PK Fc 1600 Hz Gain 1.8 dB Q 1.80
+Filter 5: ON PK Fc 4000 Hz Gain 3.8 dB Q 4.00
+Filter 6: ON PK Fc 5100 Hz Gain -4.6 dB Q 2.00
+Filter 7: ON PK Fc 9000 Hz Gain -3.5 dB Q 2.80
+Filter 8: ON HSC Fc 14000 Hz Gain 1.0 dB Q 0.71

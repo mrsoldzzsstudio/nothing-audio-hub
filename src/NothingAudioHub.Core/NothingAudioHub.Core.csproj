@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>NothingAudioHub.Core</AssemblyName>
+    <RootNamespace>NothingAudioHub.Core</RootNamespace>
+    <Version>1.1.1</Version>
+    <Authors>MRSOLDZ.STUDIO</Authors>
+    <Product>NOTHING AUDIO HUB</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\data\acoustic_profiles.json" LogicalName="NothingAudioHub.Core.Data.acoustic_profiles.json" />
+  </ItemGroup>
+</Project>

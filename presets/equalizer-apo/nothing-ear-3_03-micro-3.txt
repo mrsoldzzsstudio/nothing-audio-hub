@@ -1,0 +1,17 @@
+# =====================================================================
+# NOTHING AUDIO HUB v1.1 — Equalizer APO Parametric EQ Profile
+# Author: MRSOLDZ.STUDIO (Independent Community Project)
+# Device: Nothing Ear (3) (In-Ear | 12mm Dynamic Driver)
+# Preset: 03 MICRO (3)
+# Acoustic Target: Subtle refinement preserving Ear (3)'s energetic stock character while cleaning upper-bass mud and 3.15kHz edge.
+# Baseline: SoundGuys B&K 5128 Lab Measurement (Score 8.1/10)
+# =====================================================================
+Preamp: -3.4 dB
+Filter 1: ON LSC Fc 68 Hz Gain -2.4 dB Q 0.74
+Filter 2: ON PK Fc 105 Hz Gain -1.6 dB Q 1.70
+Filter 3: ON PK Fc 300 Hz Gain 1.6 dB Q 1.20
+Filter 4: ON PK Fc 500 Hz Gain 2.4 dB Q 1.15
+Filter 5: ON PK Fc 1100 Hz Gain 0.8 dB Q 1.50
+Filter 6: ON PK Fc 3150 Hz Gain -2.0 dB Q 2.60
+Filter 7: ON PK Fc 5400 Hz Gain -0.8 dB Q 2.80
+Filter 8: ON PK Fc 10000 Hz Gain 1.8 dB Q 2.20

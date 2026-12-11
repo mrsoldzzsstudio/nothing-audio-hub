@@ -1,0 +1,17 @@
+# =====================================================================
+# NOTHING AUDIO HUB v1.1 — Equalizer APO Parametric EQ Profile
+# Author: MRSOLDZ.STUDIO (Independent Community Project)
+# Device: Nothing Ear (3) (In-Ear | 12mm Dynamic Driver)
+# Preset: 05 RIOT / ROCK (3)
+# Acoustic Target: Aggressive guitar crunch, tight snare snap, and forward vocal bite calibrated specifically for rock & metal.
+# Baseline: SoundGuys B&K 5128 Lab Measurement (Score 8.1/10)
+# =====================================================================
+Preamp: -5.2 dB
+Filter 1: ON LSC Fc 65 Hz Gain -4.0 dB Q 0.74
+Filter 2: ON PK Fc 110 Hz Gain -2.4 dB Q 1.55
+Filter 3: ON PK Fc 250 Hz Gain 2.6 dB Q 1.20
+Filter 4: ON PK Fc 500 Hz Gain 4.2 dB Q 1.05
+Filter 5: ON PK Fc 1400 Hz Gain 2.2 dB Q 1.35
+Filter 6: ON PK Fc 2600 Hz Gain 0.8 dB Q 2.00
+Filter 7: ON PK Fc 3600 Hz Gain -2.2 dB Q 2.60
+Filter 8: ON PK Fc 10000 Hz Gain 2.6 dB Q 2.10

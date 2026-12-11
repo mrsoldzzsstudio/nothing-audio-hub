@@ -1,0 +1,17 @@
+# =====================================================================
+# NOTHING AUDIO HUB v1.1 — Equalizer APO Parametric EQ Profile
+# Author: MRSOLDZ.STUDIO (Independent Community Project)
+# Device: Nothing Headphone (1) (Over-Ear | 40mm Dynamic Driver)
+# Preset: 04 SEROTONIN (1)
+# Acoustic Target: Community-favorite warm, relaxed, fatigue-free tuning with plush low-end and velvety highs for long sessions.
+# Baseline: SoundGuys B&K 5128 Lab Measurement (Score 8.1/10)
+# =====================================================================
+Preamp: -2.8 dB
+Filter 1: ON LSC Fc 85 Hz Gain 1.8 dB Q 0.68
+Filter 2: ON PK Fc 260 Hz Gain 2.4 dB Q 1.05
+Filter 3: ON PK Fc 1000 Hz Gain -1.6 dB Q 1.30
+Filter 4: ON PK Fc 3150 Hz Gain -2.0 dB Q 1.90
+Filter 5: ON PK Fc 4000 Hz Gain 1.6 dB Q 2.80
+Filter 6: ON PK Fc 6300 Hz Gain -1.8 dB Q 2.20
+Filter 7: ON PK Fc 8500 Hz Gain -1.0 dB Q 2.40
+Filter 8: ON HSC Fc 12000 Hz Gain 2.6 dB Q 0.71

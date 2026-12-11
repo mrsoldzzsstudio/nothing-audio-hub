@@ -1,0 +1,17 @@
+# =====================================================================
+# NOTHING AUDIO HUB v1.1 — Equalizer APO Parametric EQ Profile
+# Author: MRSOLDZ.STUDIO (Independent Community Project)
+# Device: Nothing Ear (3) (In-Ear | 12mm Dynamic Driver)
+# Preset: 04 SUPERNOVA
+# Acoustic Target: Wide, cinematic, energetic V-shaped tuning with deep controlled sub-bass and airy highs without hollowing out vocals.
+# Baseline: SoundGuys B&K 5128 Lab Measurement (Score 8.1/10)
+# =====================================================================
+Preamp: -4.6 dB
+Filter 1: ON LSC Fc 62 Hz Gain -2.0 dB Q 0.72
+Filter 2: ON PK Fc 105 Hz Gain -2.6 dB Q 1.60
+Filter 3: ON PK Fc 270 Hz Gain 2.2 dB Q 1.20
+Filter 4: ON PK Fc 490 Hz Gain 3.6 dB Q 1.10
+Filter 5: ON PK Fc 1200 Hz Gain 1.4 dB Q 1.40
+Filter 6: ON PK Fc 3150 Hz Gain -2.4 dB Q 2.40
+Filter 7: ON PK Fc 10000 Hz Gain 3.6 dB Q 2.00
+Filter 8: ON HSC Fc 13500 Hz Gain 2.2 dB Q 0.71

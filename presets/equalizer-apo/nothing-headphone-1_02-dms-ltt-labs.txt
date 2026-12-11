@@ -1,0 +1,17 @@
+# =====================================================================
+# NOTHING AUDIO HUB v1.1 — Equalizer APO Parametric EQ Profile
+# Author: MRSOLDZ.STUDIO (Independent Community Project)
+# Device: Nothing Headphone (1) (Over-Ear | 40mm Dynamic Driver)
+# Preset: 02 DMS / LTT LABS
+# Acoustic Target: ShortCircuit / LTT Labs flat reference; tightens sub-bass and tames 5kHz+ sharpness for studio & orchestral listening.
+# Baseline: SoundGuys B&K 5128 Lab Measurement (Score 8.1/10)
+# =====================================================================
+Preamp: -3.4 dB
+Filter 1: ON LSC Fc 45 Hz Gain -3.4 dB Q 0.71
+Filter 2: ON PK Fc 220 Hz Gain 2.0 dB Q 1.15
+Filter 3: ON PK Fc 420 Hz Gain 1.6 dB Q 1.20
+Filter 4: ON PK Fc 1000 Hz Gain -1.5 dB Q 1.40
+Filter 5: ON PK Fc 3150 Hz Gain -1.4 dB Q 2.00
+Filter 6: ON PK Fc 4000 Hz Gain 2.2 dB Q 3.00
+Filter 7: ON PK Fc 6300 Hz Gain -2.4 dB Q 2.40
+Filter 8: ON HSC Fc 11500 Hz Gain 3.2 dB Q 0.71

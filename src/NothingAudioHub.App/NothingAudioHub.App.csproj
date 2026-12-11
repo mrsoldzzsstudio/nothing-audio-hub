@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>NothingAudioHub</AssemblyName>
+    <RootNamespace>NothingAudioHub.App</RootNamespace>
+    <ApplicationIcon>Assets\nothing_hub.ico</ApplicationIcon>
+    <Version>1.1.1</Version>
+    <Authors>MRSOLDZ.STUDIO</Authors>
+    <Company>MRSOLDZ.STUDIO</Company>
+    <Product>NOTHING AUDIO HUB</Product>
+    <Description>Minimal Windows audio utility for Nothing Headphone (1) Pro, Headphone (1), and Ear (3) with SoundGuys B&amp;K 5128 calibrated PEQ and Equalizer APO DSP bridge.</Description>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NothingAudioHub.Core\NothingAudioHub.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\data\acoustic_profiles.json" Link="data\acoustic_profiles.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

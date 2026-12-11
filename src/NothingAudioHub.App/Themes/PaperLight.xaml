@@ -1,0 +1,35 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- PAPER LIGHT (Nothing OS Minimal Daylight Palette) -->
+    <Color x:Key="CanvasColor">#F5F5F2</Color>
+    <Color x:Key="CardColor">#FFFFFF</Color>
+    <Color x:Key="CardHoverColor">#F0F0EB</Color>
+    <Color x:Key="PillIdleColor">#ECECE7</Color>
+    <Color x:Key="PillActiveBgColor">#111114</Color>
+    <Color x:Key="PillActiveFgColor">#F5F5F2</Color>
+    <Color x:Key="BorderColor">#E2E2DC</Color>
+    <Color x:Key="PrimaryTextColor">#111114</Color>
+    <Color x:Key="SecondaryTextColor">#686872</Color>
+    <Color x:Key="NothingRedColor">#D71921</Color>
+    <Color x:Key="NothingRedSoftColor">#1FD71921</Color>
+    <Color x:Key="StockCurveColor">#92929C</Color>
+    <Color x:Key="GhostDotColor">#E6E6E0</Color>
+    <Color x:Key="OverlayBackdropColor">#DCF5F5F2</Color>
+    <Color x:Key="TooltipBgColor">#F2FFFFFF</Color>
+
+    <SolidColorBrush x:Key="CanvasBrush" Color="{StaticResource CanvasColor}" />
+    <SolidColorBrush x:Key="CardBrush" Color="{StaticResource CardColor}" />
+    <SolidColorBrush x:Key="CardHoverBrush" Color="{StaticResource CardHoverColor}" />
+    <SolidColorBrush x:Key="PillIdleBrush" Color="{StaticResource PillIdleColor}" />
+    <SolidColorBrush x:Key="PillActiveBgBrush" Color="{StaticResource PillActiveBgColor}" />
+    <SolidColorBrush x:Key="PillActiveFgBrush" Color="{StaticResource PillActiveFgColor}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="{StaticResource PrimaryTextColor}" />
+    <SolidColorBrush x:Key="SecondaryTextBrush" Color="{StaticResource SecondaryTextColor}" />
+    <SolidColorBrush x:Key="NothingRedBrush" Color="{StaticResource NothingRedColor}" />
+    <SolidColorBrush x:Key="NothingRedSoftBrush" Color="{StaticResource NothingRedSoftColor}" />
+    <SolidColorBrush x:Key="StockCurveBrush" Color="{StaticResource StockCurveColor}" />
+    <SolidColorBrush x:Key="GhostDotBrush" Color="{StaticResource GhostDotColor}" />
+    <SolidColorBrush x:Key="OverlayBackdropBrush" Color="{StaticResource OverlayBackdropColor}" />
+    <SolidColorBrush x:Key="TooltipBgBrush" Color="{StaticResource TooltipBgColor}" />
+</ResourceDictionary>

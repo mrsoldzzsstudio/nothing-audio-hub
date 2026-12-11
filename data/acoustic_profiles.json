@@ -1,0 +1,1274 @@
+{
+  "schemaVersion": "1.1",
+  "project": "NOTHING AUDIO HUB",
+  "author": "MRSOLDZ.STUDIO",
+  "measurementSource": "SoundGuys B&K 5128 Lab Measurements",
+  "disclaimer": "NOTHING AUDIO HUB is an independent community project by MRSOLDZ.STUDIO. It is not affiliated with, endorsed by, or sponsored by Nothing Technology Limited. Acoustic baselines are derived from SoundGuys B&K 5128 lab measurements.",
+  "referenceTarget": [
+    {
+      "hz": 20,
+      "db": 5.5
+    },
+    {
+      "hz": 32,
+      "db": 5.2
+    },
+    {
+      "hz": 40,
+      "db": 4.8
+    },
+    {
+      "hz": 63,
+      "db": 3.8
+    },
+    {
+      "hz": 100,
+      "db": 2.2
+    },
+    {
+      "hz": 160,
+      "db": 0.6
+    },
+    {
+      "hz": 200,
+      "db": 0.2
+    },
+    {
+      "hz": 250,
+      "db": 0.0
+    },
+    {
+      "hz": 315,
+      "db": 0.0
+    },
+    {
+      "hz": 400,
+      "db": 0.0
+    },
+    {
+      "hz": 500,
+      "db": 0.0
+    },
+    {
+      "hz": 630,
+      "db": 0.2
+    },
+    {
+      "hz": 800,
+      "db": 0.5
+    },
+    {
+      "hz": 1000,
+      "db": 1.0
+    },
+    {
+      "hz": 2000,
+      "db": 5.5
+    },
+    {
+      "hz": 2500,
+      "db": 7.5
+    },
+    {
+      "hz": 3150,
+      "db": 8.0
+    },
+    {
+      "hz": 4000,
+      "db": 6.0
+    },
+    {
+      "hz": 5000,
+      "db": 5.0
+    },
+    {
+      "hz": 6300,
+      "db": 4.5
+    },
+    {
+      "hz": 8000,
+      "db": 4.2
+    },
+    {
+      "hz": 10000,
+      "db": 1.5
+    },
+    {
+      "hz": 12500,
+      "db": 0.5
+    },
+    {
+      "hz": 16000,
+      "db": -3.0
+    }
+  ],
+  "devices": [
+    {
+      "id": "headphone-1-pro",
+      "name": "Nothing Headphone (1) Pro",
+      "shortName": "HEADPHONE (1) PRO",
+      "formFactor": "Over-Ear",
+      "driverSpec": "3-Driver: 40mm Bass (20Hz-10kHz) + PEN (5-15kHz) + xMEMS (10-40kHz)",
+      "bluetoothVersion": "6.1",
+      "controlChannel": "BLE",
+      "wiredSupport": "USB-C (24-bit/192kHz) & 3.5mm Analog",
+      "batteryRating": "30h ANC On / 68h Off",
+      "hasPhysicalFlatEqSwitch": true,
+      "hasCaseBattery": false,
+      "usbCDisablesBluetoothControl": false,
+      "bluetoothNamePatterns": [
+        "Nothing Headphone (1) Pro",
+        "Headphone (1) Pro",
+        "Nothing HP1 Pro"
+      ],
+      "soundGuysScore": 8.4,
+      "mdaqsScore": 3.6,
+      "ancScore": 8.7,
+      "stockSummary": "Flatter bass, sharp 4kHz notch, harsh 5kHz & 8kHz triple-driver treble peaks",
+      "stockFrequencyResponse": [
+        {
+          "hz": 20,
+          "db": 6.6
+        },
+        {
+          "hz": 40,
+          "db": 5.3
+        },
+        {
+          "hz": 63,
+          "db": 3.0
+        },
+        {
+          "hz": 100,
+          "db": 1.9
+        },
+        {
+          "hz": 250,
+          "db": -2.0
+        },
+        {
+          "hz": 400,
+          "db": -2.7
+        },
+        {
+          "hz": 500,
+          "db": -2.7
+        },
+        {
+          "hz": 1000,
+          "db": 0.0
+        },
+        {
+          "hz": 2000,
+          "db": 5.6
+        },
+        {
+          "hz": 3150,
+          "db": 7.6
+        },
+        {
+          "hz": 4000,
+          "db": 0.2
+        },
+        {
+          "hz": 5000,
+          "db": 9.3
+        },
+        {
+          "hz": 6300,
+          "db": 6.4
+        },
+        {
+          "hz": 8000,
+          "db": 9.0
+        },
+        {
+          "hz": 10000,
+          "db": 2.3
+        },
+        {
+          "hz": 12500,
+          "db": 3.5
+        },
+        {
+          "hz": 16000,
+          "db": -2.7
+        }
+      ],
+      "presets": [
+        {
+          "id": "soundguys-5128",
+          "index": 1,
+          "code": "01",
+          "name": "SOUNDGUYS 5128",
+          "acousticDescription": "Lab-calibrated fix; fills the sharp 4kHz notch and tames harsh 5kHz & 8kHz triple-driver spikes.",
+          "bands": [
+            {
+              "filterType": "LS",
+              "frequencyHz": 65,
+              "gainDb": -0.8,
+              "q": 0.71
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 250,
+              "gainDb": 1.4,
+              "q": 1.2
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 460,
+              "gainDb": 2.1,
+              "q": 1.1
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 1200,
+              "gainDb": 0.5,
+              "q": 1.4
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 4000,
+              "gainDb": 3.6,
+              "q": 4.5
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 5000,
+              "gainDb": -4.8,
+              "q": 4.8
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 8000,
+              "gainDb": -4.2,
+              "q": 4.0
+            },
+            {
+              "filterType": "HS",
+              "frequencyHz": 12500,
+              "gainDb": 0.8,
+              "q": 0.71
+            }
+          ],
+          "preampDb": -3.0
+        },
+        {
+          "id": "dual-driver-fix",
+          "index": 2,
+          "code": "02",
+          "name": "DUAL-DRIVER FIX",
+          "acousticDescription": "Community 8-band fix for main + precision drivers; tightens 80Hz/250Hz/1kHz, lifts 1.6kHz & 4kHz Q4, cuts 5.1kHz Q2 & 9kHz.",
+          "bands": [
+            {
+              "filterType": "PK",
+              "frequencyHz": 80,
+              "gainDb": -1.8,
+              "q": 1.4
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 250,
+              "gainDb": -1.5,
+              "q": 1.5
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 1000,
+              "gainDb": -1.2,
+              "q": 1.6
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 1600,
+              "gainDb": 1.8,
+              "q": 1.8
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 4000,
+              "gainDb": 3.8,
+              "q": 4.0
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 5100,
+              "gainDb": -4.6,
+              "q": 2.0
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 9000,
+              "gainDb": -3.5,
+              "q": 2.8
+            },
+            {
+              "filterType": "HS",
+              "frequencyHz": 14000,
+              "gainDb": 1.0,
+              "q": 0.71
+            }
+          ],
+          "preampDb": -1.9
+        },
+        {
+          "id": "metropolis-flat",
+          "index": 3,
+          "code": "03",
+          "name": "METROPOLIS FLAT",
+          "acousticDescription": "Neutral mastering-studio reference inspired by Nothing x Metropolis Studios tuning for uncolored monitoring.",
+          "bands": [
+            {
+              "filterType": "LS",
+              "frequencyHz": 55,
+              "gainDb": -2.4,
+              "q": 0.71
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 220,
+              "gainDb": 1.2,
+              "q": 1.15
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 450,
+              "gainDb": 2.0,
+              "q": 1.1
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 2600,
+              "gainDb": -0.8,
+              "q": 1.8
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 4000,
+              "gainDb": 3.2,
+              "q": 4.2
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 5000,
+              "gainDb": -5.0,
+              "q": 4.6
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 8000,
+              "gainDb": -4.6,
+              "q": 3.8
+            },
+            {
+              "filterType": "HS",
+              "frequencyHz": 12000,
+              "gainDb": -0.8,
+              "q": 0.71
+            }
+          ],
+          "preampDb": -2.5
+        },
+        {
+          "id": "bassyverb-v4",
+          "index": 4,
+          "code": "04",
+          "name": "BASSYVERB V4",
+          "acousticDescription": "Popular r/NothingTech tuning; removes 5kHz treble harshness with a clean, authoritative 65Hz bass sweet spot.",
+          "bands": [
+            {
+              "filterType": "LS",
+              "frequencyHz": 65,
+              "gainDb": 3.4,
+              "q": 0.72
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 180,
+              "gainDb": -1.2,
+              "q": 1.5
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 440,
+              "gainDb": 1.8,
+              "q": 1.15
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 1800,
+              "gainDb": 0.8,
+              "q": 1.4
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 4000,
+              "gainDb": 3.0,
+              "q": 4.2
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 5000,
+              "gainDb": -5.2,
+              "q": 4.5
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 8000,
+              "gainDb": -3.6,
+              "q": 3.8
+            },
+            {
+              "filterType": "HS",
+              "frequencyHz": 12500,
+              "gainDb": 1.6,
+              "q": 0.71
+            }
+          ],
+          "preampDb": -3.6
+        },
+        {
+          "id": "warm-studio",
+          "index": 5,
+          "code": "05",
+          "name": "WARM STUDIO",
+          "acousticDescription": "Smooth long-listening profile cutting 250Hz mud & 3kHz honk while preserving gentle 8kHz+ studio air.",
+          "bands": [
+            {
+              "filterType": "LS",
+              "frequencyHz": 80,
+              "gainDb": 1.8,
+              "q": 0.68
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 250,
+              "gainDb": -1.6,
+              "q": 1.4
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 520,
+              "gainDb": 1.6,
+              "q": 1.1
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 3000,
+              "gainDb": -2.2,
+              "q": 2.2
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 4000,
+              "gainDb": 2.4,
+              "q": 4.0
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 5000,
+              "gainDb": -5.4,
+              "q": 4.4
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 8000,
+              "gainDb": -3.2,
+              "q": 4.0
+            },
+            {
+              "filterType": "HS",
+              "frequencyHz": 11000,
+              "gainDb": 1.4,
+              "q": 0.71
+            }
+          ],
+          "preampDb": -2.0
+        }
+      ]
+    },
+    {
+      "id": "headphone-1",
+      "name": "Nothing Headphone (1)",
+      "shortName": "HEADPHONE (1)",
+      "formFactor": "Over-Ear",
+      "driverSpec": "40mm Dynamic Driver",
+      "bluetoothVersion": "5.4",
+      "controlChannel": "RFCOMM",
+      "wiredSupport": "USB-C Audio-Only & 3.5mm Analog",
+      "batteryRating": "42.88h ANC On / 135h Off",
+      "hasPhysicalFlatEqSwitch": false,
+      "hasCaseBattery": false,
+      "usbCDisablesBluetoothControl": true,
+      "bluetoothNamePatterns": [
+        "Nothing Headphone (1)",
+        "Headphone (1)",
+        "Nothing HP1"
+      ],
+      "soundGuysScore": 8.1,
+      "mdaqsScore": 4.1,
+      "ancScore": 8.5,
+      "stockSummary": "Dark default tuning, 4kHz dip, steep upper-treble roll-off above 10kHz",
+      "stockFrequencyResponse": [
+        {
+          "hz": 20,
+          "db": 9.5
+        },
+        {
+          "hz": 32,
+          "db": 5.7
+        },
+        {
+          "hz": 63,
+          "db": 4.0
+        },
+        {
+          "hz": 100,
+          "db": 1.8
+        },
+        {
+          "hz": 200,
+          "db": -2.4
+        },
+        {
+          "hz": 315,
+          "db": -2.1
+        },
+        {
+          "hz": 400,
+          "db": -2.2
+        },
+        {
+          "hz": 630,
+          "db": 0.0
+        },
+        {
+          "hz": 1000,
+          "db": 1.9
+        },
+        {
+          "hz": 2000,
+          "db": 5.6
+        },
+        {
+          "hz": 3150,
+          "db": 7.0
+        },
+        {
+          "hz": 4000,
+          "db": 3.0
+        },
+        {
+          "hz": 5000,
+          "db": 4.1
+        },
+        {
+          "hz": 6300,
+          "db": 5.5
+        },
+        {
+          "hz": 8000,
+          "db": 5.2
+        },
+        {
+          "hz": 10000,
+          "db": 0.0
+        },
+        {
+          "hz": 12500,
+          "db": -2.3
+        },
+        {
+          "hz": 16000,
+          "db": -10.5
+        }
+      ],
+      "presets": [
+        {
+          "id": "soundguys-house",
+          "index": 1,
+          "code": "01",
+          "name": "SOUNDGUYS HOUSE",
+          "acousticDescription": "Community #1 tuning; opens dark 10-16kHz roll-off, restores 4kHz vocal clarity & natural tonal balance.",
+          "bands": [
+            {
+              "filterType": "LS",
+              "frequencyHz": 38,
+              "gainDb": -2.6,
+              "q": 0.75
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 230,
+              "gainDb": 1.8,
+              "q": 1.1
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 400,
+              "gainDb": 1.6,
+              "q": 1.2
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 1000,
+              "gainDb": -1.2,
+              "q": 1.4
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 3150,
+              "gainDb": -0.8,
+              "q": 2.2
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 4000,
+              "gainDb": 2.8,
+              "q": 3.2
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 6500,
+              "gainDb": -0.6,
+              "q": 2.5
+            },
+            {
+              "filterType": "HS",
+              "frequencyHz": 10500,
+              "gainDb": 4.8,
+              "q": 0.71
+            }
+          ],
+          "preampDb": -5.0
+        },
+        {
+          "id": "dms-ltt-labs",
+          "index": 2,
+          "code": "02",
+          "name": "DMS / LTT LABS",
+          "acousticDescription": "ShortCircuit / LTT Labs flat reference; tightens sub-bass and tames 5kHz+ sharpness for studio & orchestral listening.",
+          "bands": [
+            {
+              "filterType": "LS",
+              "frequencyHz": 45,
+              "gainDb": -3.4,
+              "q": 0.71
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 220,
+              "gainDb": 2.0,
+              "q": 1.15
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 420,
+              "gainDb": 1.6,
+              "q": 1.2
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 1000,
+              "gainDb": -1.5,
+              "q": 1.4
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 3150,
+              "gainDb": -1.4,
+              "q": 2.0
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 4000,
+              "gainDb": 2.2,
+              "q": 3.0
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 6300,
+              "gainDb": -2.4,
+              "q": 2.4
+            },
+            {
+              "filterType": "HS",
+              "frequencyHz": 11500,
+              "gainDb": 3.2,
+              "q": 0.71
+            }
+          ],
+          "preampDb": -3.4
+        },
+        {
+          "id": "harman-1",
+          "index": 3,
+          "code": "03",
+          "name": "HARMAN (1)",
+          "acousticDescription": "Balanced Harman-target curve with clean bass-to-mid transition and smooth upper-treble extension for all-round listening.",
+          "bands": [
+            {
+              "filterType": "LS",
+              "frequencyHz": 60,
+              "gainDb": -1.2,
+              "q": 0.71
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 160,
+              "gainDb": 0.8,
+              "q": 1.2
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 320,
+              "gainDb": 2.2,
+              "q": 1.1
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 1000,
+              "gainDb": -1.0,
+              "q": 1.4
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 2800,
+              "gainDb": 0.6,
+              "q": 1.8
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 4000,
+              "gainDb": 2.6,
+              "q": 3.0
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 7500,
+              "gainDb": -0.8,
+              "q": 2.5
+            },
+            {
+              "filterType": "HS",
+              "frequencyHz": 10500,
+              "gainDb": 4.4,
+              "q": 0.71
+            }
+          ],
+          "preampDb": -4.6
+        },
+        {
+          "id": "serotonin-1",
+          "index": 4,
+          "code": "04",
+          "name": "SEROTONIN (1)",
+          "acousticDescription": "Community-favorite warm, relaxed, fatigue-free tuning with plush low-end and velvety highs for long sessions.",
+          "bands": [
+            {
+              "filterType": "LS",
+              "frequencyHz": 85,
+              "gainDb": 1.8,
+              "q": 0.68
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 260,
+              "gainDb": 2.4,
+              "q": 1.05
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 1000,
+              "gainDb": -1.6,
+              "q": 1.3
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 3150,
+              "gainDb": -2.0,
+              "q": 1.9
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 4000,
+              "gainDb": 1.6,
+              "q": 2.8
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 6300,
+              "gainDb": -1.8,
+              "q": 2.2
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 8500,
+              "gainDb": -1.0,
+              "q": 2.4
+            },
+            {
+              "filterType": "HS",
+              "frequencyHz": 12000,
+              "gainDb": 2.6,
+              "q": 0.71
+            }
+          ],
+          "preampDb": -2.8
+        },
+        {
+          "id": "v14-ultimate",
+          "index": 5,
+          "code": "05",
+          "name": "V14 ULTIMATE",
+          "acousticDescription": "Musical & punchy profile with zero boxiness, tight 55Hz bass impact, and crisp pop/electronic upper detail.",
+          "bands": [
+            {
+              "filterType": "LS",
+              "frequencyHz": 36,
+              "gainDb": -1.6,
+              "q": 0.78
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 58,
+              "gainDb": 2.5,
+              "q": 1.25
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 170,
+              "gainDb": -1.4,
+              "q": 1.5
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 380,
+              "gainDb": 2.0,
+              "q": 1.15
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 1000,
+              "gainDb": -1.4,
+              "q": 1.4
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 4000,
+              "gainDb": 3.0,
+              "q": 3.0
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 7000,
+              "gainDb": 0.8,
+              "q": 2.4
+            },
+            {
+              "filterType": "HS",
+              "frequencyHz": 10500,
+              "gainDb": 5.2,
+              "q": 0.71
+            }
+          ],
+          "preampDb": -5.4
+        }
+      ]
+    },
+    {
+      "id": "ear-3",
+      "name": "Nothing Ear (3)",
+      "shortName": "EAR (3)",
+      "formFactor": "In-Ear",
+      "driverSpec": "12mm Dynamic Driver",
+      "bluetoothVersion": "5.4",
+      "controlChannel": "RFCOMM",
+      "wiredSupport": "Wireless Only (BT 5.4)",
+      "batteryRating": "5.2h ANC On / 10h Buds / 22h Case",
+      "hasPhysicalFlatEqSwitch": false,
+      "hasCaseBattery": true,
+      "usbCDisablesBluetoothControl": false,
+      "bluetoothNamePatterns": [
+        "Nothing Ear (3)",
+        "Ear (3)",
+        "Nothing Ear 3"
+      ],
+      "soundGuysScore": 8.1,
+      "mdaqsScore": 4.7,
+      "ancScore": 8.2,
+      "stockSummary": "Strong V-shape, heavy 20-80Hz sub-bass bloat, scooped 250-630Hz lower-mids, hot 3.15kHz peak",
+      "stockFrequencyResponse": [
+        {
+          "hz": 20,
+          "db": 11.6
+        },
+        {
+          "hz": 32,
+          "db": 12.0
+        },
+        {
+          "hz": 40,
+          "db": 12.1
+        },
+        {
+          "hz": 63,
+          "db": 10.1
+        },
+        {
+          "hz": 100,
+          "db": 4.5
+        },
+        {
+          "hz": 160,
+          "db": -1.3
+        },
+        {
+          "hz": 250,
+          "db": -4.3
+        },
+        {
+          "hz": 400,
+          "db": -5.6
+        },
+        {
+          "hz": 500,
+          "db": -6.5
+        },
+        {
+          "hz": 800,
+          "db": -3.6
+        },
+        {
+          "hz": 1000,
+          "db": -2.1
+        },
+        {
+          "hz": 2000,
+          "db": 7.7
+        },
+        {
+          "hz": 2500,
+          "db": 10.7
+        },
+        {
+          "hz": 3150,
+          "db": 11.6
+        },
+        {
+          "hz": 5000,
+          "db": 8.7
+        },
+        {
+          "hz": 8000,
+          "db": 6.4
+        },
+        {
+          "hz": 10000,
+          "db": -3.6
+        },
+        {
+          "hz": 12500,
+          "db": 3.1
+        },
+        {
+          "hz": 16000,
+          "db": 0.1
+        }
+      ],
+      "presets": [
+        {
+          "id": "harman-3",
+          "index": 1,
+          "code": "01",
+          "name": "HARMAN (3)",
+          "acousticDescription": "Most-downloaded balanced Harman tuning; tames 20-80Hz bloat, restores scooped 250-630Hz mids, smooths 3.15kHz.",
+          "bands": [
+            {
+              "filterType": "LS",
+              "frequencyHz": 75,
+              "gainDb": -5.2,
+              "q": 0.72
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 110,
+              "gainDb": -1.8,
+              "q": 1.6
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 260,
+              "gainDb": 2.8,
+              "q": 1.2
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 480,
+              "gainDb": 4.4,
+              "q": 1.05
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 1000,
+              "gainDb": 1.2,
+              "q": 1.4
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 3150,
+              "gainDb": -3.2,
+              "q": 2.4
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 5200,
+              "gainDb": -1.5,
+              "q": 2.8
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 10000,
+              "gainDb": 2.8,
+              "q": 2.2
+            }
+          ],
+          "preampDb": -5.6
+        },
+        {
+          "id": "studio-delta",
+          "index": 2,
+          "code": "02",
+          "name": "STUDIO DELTA",
+          "acousticDescription": "Neutral reference profile stripping excess sub-bass for acoustic, jazz, podcasts, and critical studio monitoring.",
+          "bands": [
+            {
+              "filterType": "LS",
+              "frequencyHz": 78,
+              "gainDb": -6.8,
+              "q": 0.71
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 115,
+              "gainDb": -2.2,
+              "q": 1.5
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 280,
+              "gainDb": 3.2,
+              "q": 1.15
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 500,
+              "gainDb": 4.8,
+              "q": 1.05
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 1000,
+              "gainDb": 1.8,
+              "q": 1.4
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 3150,
+              "gainDb": -3.6,
+              "q": 2.3
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 5500,
+              "gainDb": -2.2,
+              "q": 2.6
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 10000,
+              "gainDb": 2.4,
+              "q": 2.2
+            }
+          ],
+          "preampDb": -6.4
+        },
+        {
+          "id": "micro-3",
+          "index": 3,
+          "code": "03",
+          "name": "MICRO (3)",
+          "acousticDescription": "Subtle refinement preserving Ear (3)'s energetic stock character while cleaning upper-bass mud and 3.15kHz edge.",
+          "bands": [
+            {
+              "filterType": "LS",
+              "frequencyHz": 68,
+              "gainDb": -2.4,
+              "q": 0.74
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 105,
+              "gainDb": -1.6,
+              "q": 1.7
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 300,
+              "gainDb": 1.6,
+              "q": 1.2
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 500,
+              "gainDb": 2.4,
+              "q": 1.15
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 1100,
+              "gainDb": 0.8,
+              "q": 1.5
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 3150,
+              "gainDb": -2.0,
+              "q": 2.6
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 5400,
+              "gainDb": -0.8,
+              "q": 2.8
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 10000,
+              "gainDb": 1.8,
+              "q": 2.2
+            }
+          ],
+          "preampDb": -3.4
+        },
+        {
+          "id": "supernova",
+          "index": 4,
+          "code": "04",
+          "name": "SUPERNOVA",
+          "acousticDescription": "Wide, cinematic, energetic V-shaped tuning with deep controlled sub-bass and airy highs without hollowing out vocals.",
+          "bands": [
+            {
+              "filterType": "LS",
+              "frequencyHz": 62,
+              "gainDb": -2.0,
+              "q": 0.72
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 105,
+              "gainDb": -2.6,
+              "q": 1.6
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 270,
+              "gainDb": 2.2,
+              "q": 1.2
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 490,
+              "gainDb": 3.6,
+              "q": 1.1
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 1200,
+              "gainDb": 1.4,
+              "q": 1.4
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 3150,
+              "gainDb": -2.4,
+              "q": 2.4
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 10000,
+              "gainDb": 3.6,
+              "q": 2.0
+            },
+            {
+              "filterType": "HS",
+              "frequencyHz": 13500,
+              "gainDb": 2.2,
+              "q": 0.71
+            }
+          ],
+          "preampDb": -4.6
+        },
+        {
+          "id": "riot-rock-3",
+          "index": 5,
+          "code": "05",
+          "name": "RIOT / ROCK (3)",
+          "acousticDescription": "Aggressive guitar crunch, tight snare snap, and forward vocal bite calibrated specifically for rock & metal.",
+          "bands": [
+            {
+              "filterType": "LS",
+              "frequencyHz": 65,
+              "gainDb": -4.0,
+              "q": 0.74
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 110,
+              "gainDb": -2.4,
+              "q": 1.55
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 250,
+              "gainDb": 2.6,
+              "q": 1.2
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 500,
+              "gainDb": 4.2,
+              "q": 1.05
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 1400,
+              "gainDb": 2.2,
+              "q": 1.35
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 2600,
+              "gainDb": 0.8,
+              "q": 2.0
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 3600,
+              "gainDb": -2.2,
+              "q": 2.6
+            },
+            {
+              "filterType": "PK",
+              "frequencyHz": 10000,
+              "gainDb": 2.6,
+              "q": 2.1
+            }
+          ],
+          "preampDb": -5.2
+        }
+      ]
+    }
+  ]
+}
