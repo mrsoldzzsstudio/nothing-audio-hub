@@ -1,15 +1,16 @@
 using System.Runtime.InteropServices;
 using System.Text;
+using NothingAudioHub.Core.Diagnostics;
 using NothingAudioHub.Core.Models;
 using NothingAudioHub.Core.Protocol;
 
 namespace NothingAudioHub.App.Hardware;
 
 /// <summary>
-/// Native Windows BLE GATT transport for Nothing Headphone (1) Pro (Bluetooth 6.1 BLE control channel).
-/// Enumerates paired BLE GATT device interfaces via SetupAPI + BluetoothAPIs, reads standard Battery
-/// &amp; Firmware characteristics, writes chunked Nothing control frames, and monitors the physical
-/// Flat EQ switch state that locks onboard EQ &amp; Transparency.
+/// Secondary Windows BLE GATT transport fallback for Nothing Headphone (1) Pro (Beta).
+/// Only attempted when primary RFCOMM fails to establish a verified session.
+/// Enumerates paired BLE GATT device interfaces via SetupAPI + BluetoothAPIs, probes GATT
+/// characteristics, and requires at least one real device response before reporting connected.
 /// </summary>
 public sealed class NothingBleClient : INothingTransport
 {
@@ -27,6 +28,7 @@ public sealed class NothingBleClient : INothingTransport
     private const uint BLUETOOTH_GATT_FLAG_FORCE_READ_FROM_DEVICE = 0x00000004;
     private static readonly IntPtr INVALID_HANDLE_VALUE = new(-1);
 
+    private readonly DiagnosticLogger? _logger;
     private readonly SemaphoreSlim _ioLock = new(1, 1);
     private readonly NothingFrameStreamParser _parser = new();
 
@@ -44,6 +46,11 @@ public sealed class NothingBleClient : INothingTransport
     public event EventHandler<LiveDeviceState>? StateUpdated;
     public event EventHandler<string>? DiagnosticLog;
 
+    public NothingBleClient(DiagnosticLogger? logger = null)
+    {
+        _logger = logger;
+    }
+
     public async Task<bool> ConnectAsync(DiscoveredNothingDevice device, CancellationToken ct = default)
     {
         await DisconnectAsync().ConfigureAwait(false);
@@ -52,6 +59,7 @@ public sealed class NothingBleClient : INothingTransport
         {
             ModelId = DeviceModelId.Headphone1Pro,
             DeviceAddress = device.Address,
+            FirmwareVersion = "—",
             Transport = ConnectionTransport.Preview,
             UsbCAudioActive = device.IsUsbCAudioActive,
             Battery = new BatteryStatus { HasSeparateBuds = false }
@@ -63,13 +71,12 @@ public sealed class NothingBleClient : INothingTransport
             return false;
         }
 
-        return await Task.Run(() =>
+        bool opened = await Task.Run(() =>
         {
-            string? path = FindBleDevicePath(device.Address);
+            string? path = FindBleDevicePath(device.Address, out int enumErr);
             if (string.IsNullOrEmpty(path))
             {
-                Log($"BLE GATT interface not present for {device.Name} ({device.Address}).");
-                RaiseState();
+                _logger?.LogError("BLE", enumErr == 0 ? null : enumErr, $"BLE GATT interface not present for \"{device.Name}\".");
                 return false;
             }
 
@@ -85,24 +92,102 @@ public sealed class NothingBleClient : INothingTransport
             if (handle == INVALID_HANDLE_VALUE || handle == IntPtr.Zero)
             {
                 int err = Marshal.GetLastWin32Error();
-                _state.ControlChannelBusy = err is 5 or 32; // Access denied / sharing violation
-                Log($"BLE CreateFile failed for {device.Name} (Win32 {err}).");
-                RaiseState();
+                _state.ControlChannelBusy = ConnectionGuard.IsRealBusyControlChannel(
+                    device.IsConnected,
+                    device.IsUsbCAudioActive,
+                    err,
+                    isBleTransport: true);
+                _logger?.LogError("BLE", err, $"BLE CreateFileW failed for \"{device.Name}\" (Win32 {err}).");
                 return false;
             }
 
             _deviceHandle = handle;
-            DiscoverCharacteristics(handle);
-
-            _state.IsHardwareConnected = true;
-            _state.ControlChannelBusy = false;
-            _state.Transport = ConnectionTransport.BluetoothBle;
             _parser.Reset();
-
-            RaiseState();
-            Log($"Connected BLE GATT control channel to {device.Name} ({device.Address}).");
+            int svcCount = DiscoverCharacteristics(handle, out int gattHr);
+            Log($"BLE GATT opened for \"{device.Name}\": services={svcCount} (hr=0x{unchecked((uint)gattHr):X8}), writeChar={_writeChar.HasValue}, notifyChar={_notifyChar.HasValue}, batteryChar={_batteryChar.HasValue}, fwChar={_firmwareChar.HasValue}.");
             return true;
         }, ct).ConfigureAwait(false);
+
+        if (!opened)
+        {
+            RaiseState();
+            return false;
+        }
+
+        // Verify the device actually answers at least one GATT or protocol request before reporting connected
+        bool verifiedReply = await ProbeForVerifiedReplyAsync(ct).ConfigureAwait(false);
+        if (!verifiedReply)
+        {
+            _logger?.LogError("BLE", null, $"BLE GATT opened for \"{device.Name}\", but device answered zero GATT/protocol requests; closing handle.");
+            await DisconnectAsync().ConfigureAwait(false);
+            RaiseState();
+            return false;
+        }
+
+        _state.IsHardwareConnected = true;
+        _state.ControlChannelBusy = false;
+        _state.Transport = ConnectionTransport.BluetoothBle;
+
+        RaiseState();
+        Log($"Connected and verified BLE GATT secondary channel for \"{device.Name}\".");
+        return true;
+    }
+
+    private async Task<bool> ProbeForVerifiedReplyAsync(CancellationToken ct)
+    {
+        bool gotReply = false;
+
+        await Task.Run(() =>
+        {
+            if (_batteryChar.HasValue)
+            {
+                if (TryReadCharacteristic(_deviceHandle, _batteryChar.Value, out var battBytes, out int battHr) && battBytes.Length > 0)
+                {
+                    int pct = Math.Clamp((int)battBytes[0], 0, 100);
+                    _state.Battery = new BatteryStatus { SinglePercent = pct, HasSeparateBuds = false };
+                    _logger?.LogRawReplyFrame("BLE-GATT", battBytes, $"Battery={pct}%");
+                    gotReply = true;
+                }
+                else
+                {
+                    _logger?.LogError("BLE", battHr, "BLE GATT battery read returned no data.");
+                }
+            }
+
+            if (_firmwareChar.HasValue)
+            {
+                if (TryReadCharacteristic(_deviceHandle, _firmwareChar.Value, out var fwBytes, out int fwHr) && fwBytes.Length > 0)
+                {
+                    string fw = Encoding.ASCII.GetString(fwBytes).Trim('\0', ' ', '\r', '\n');
+                    if (!string.IsNullOrEmpty(fw))
+                    {
+                        _state.FirmwareVersion = fw;
+                        _logger?.LogRawReplyFrame("BLE-GATT", fwBytes, $"Firmware={fw}");
+                        gotReply = true;
+                    }
+                }
+                else
+                {
+                    _logger?.LogError("BLE", fwHr, "BLE GATT firmware read returned no data.");
+                }
+            }
+        }, ct).ConfigureAwait(false);
+
+        if (_writeChar.HasValue)
+        {
+            var probes = NothingProtocol.BuildHandshakeProbeFrames(DeviceModelId.Headphone1Pro, NextOp);
+            foreach (var probe in probes)
+            {
+                await SendBleFrameAsync(probe, ct).ConfigureAwait(false);
+            }
+
+            try { await Task.Delay(250, ct).ConfigureAwait(false); } catch (OperationCanceledException) { return gotReply; }
+            int decoded = await PollNotifyCharacteristicAsync(ct).ConfigureAwait(false);
+            if (decoded > 0)
+                gotReply = true;
+        }
+
+        return gotReply;
     }
 
     public async Task RefreshTelemetryAsync(CancellationToken ct = default)
@@ -111,10 +196,11 @@ public sealed class NothingBleClient : INothingTransport
 
         await Task.Run(() =>
         {
-            if (_batteryChar.HasValue && TryReadCharacteristic(_deviceHandle, _batteryChar.Value, out var battBytes) && battBytes.Length > 0)
+            if (_batteryChar.HasValue && TryReadCharacteristic(_deviceHandle, _batteryChar.Value, out var battBytes, out _) && battBytes.Length > 0)
             {
                 int pct = Math.Clamp((int)battBytes[0], 0, 100);
                 _state.Battery = new BatteryStatus { SinglePercent = pct, HasSeparateBuds = false };
+                _logger?.LogRawReplyFrame("BLE-GATT", battBytes, $"Battery={pct}%");
             }
             else if (!_state.Battery.HeadlinePercent.HasValue)
             {
@@ -123,11 +209,14 @@ public sealed class NothingBleClient : INothingTransport
                     _state.Battery = new BatteryStatus { SinglePercent = pnpPct.Value, HasSeparateBuds = false };
             }
 
-            if (_firmwareChar.HasValue && TryReadCharacteristic(_deviceHandle, _firmwareChar.Value, out var fwBytes) && fwBytes.Length > 0)
+            if (_firmwareChar.HasValue && TryReadCharacteristic(_deviceHandle, _firmwareChar.Value, out var fwBytes, out _) && fwBytes.Length > 0)
             {
                 string fw = Encoding.ASCII.GetString(fwBytes).Trim('\0', ' ', '\r', '\n');
                 if (!string.IsNullOrEmpty(fw))
+                {
                     _state.FirmwareVersion = fw;
+                    _logger?.LogRawReplyFrame("BLE-GATT", fwBytes, $"Firmware={fw}");
+                }
             }
         }, ct).ConfigureAwait(false);
 
@@ -147,7 +236,7 @@ public sealed class NothingBleClient : INothingTransport
         if (!IsConnected) return false;
         if (ConnectionGuard.IsControlLockedByFlatEqSwitch(_state, mode))
         {
-            Log("Blocked Transparency request: Headphone (1) Pro physical Flat EQ switch is active.");
+            Log("Blocked Transparency request over BLE: Headphone (1) Pro physical Flat EQ switch is active.");
             return false;
         }
 
@@ -224,49 +313,31 @@ public sealed class NothingBleClient : INothingTransport
     /// <summary>
     /// Feeds an incoming BLE GATT notification packet through the shared Nothing framing parser
     /// and updates Headphone (1) Pro telemetry including physical Flat EQ switch lock status.
+    /// Returns the number of valid frames decoded.
     /// </summary>
-    public void ProcessIncomingNotification(ReadOnlySpan<byte> payload)
+    public int ProcessIncomingNotification(ReadOnlySpan<byte> payload)
     {
         var frames = _parser.Feed(payload);
-        bool changed = false;
-
-        foreach (var frame in frames)
+        if (frames.Count == 0 && !payload.IsEmpty)
         {
-            if (NothingBleProtocol.TryParsePhysicalFlatEqSwitch(frame, out bool flatLocked))
-            {
-                _state.PhysicalFlatEqSwitchLocked = flatLocked;
-                changed = true;
-            }
-            else if (NothingProtocol.TryParseAnc(frame, out var mode, out var level))
-            {
-                _state.NoiseControl = mode;
-                if (mode == NoiseControlMode.Anc) _state.AncStrength = level;
-                changed = true;
-            }
-            else if (NothingProtocol.TryParseBattery(frame, hasSeparateBuds: false, out var battery))
-            {
-                _state.Battery = battery;
-                changed = true;
-            }
-            else if (NothingProtocol.TryParseLowLatency(frame, out bool ll))
-            {
-                _state.LowLatencyEnabled = ll;
-                changed = true;
-            }
-            else if (NothingProtocol.TryParseInEar(frame, out bool inEar))
-            {
-                _state.InEarDetectionEnabled = inEar;
-                changed = true;
-            }
-            else if (NothingProtocol.TryParseFirmware(frame, out var fw))
-            {
-                _state.FirmwareVersion = fw;
-                changed = true;
-            }
+            _logger?.LogRawReplyFrame("BLE-RAW", payload[..Math.Min(payload.Length, 128)], "unframed or partial chunk");
+            return 0;
         }
 
-        if (changed)
+        bool changed = false;
+        foreach (var frame in frames)
+        {
+            bool applied = NothingProtocol.ApplyFrameToState(_state, frame, out string? summary);
+            byte[] rawToLog = frame.RawBytes ?? NothingProtocol.EncodeFrame(frame.CommandId, frame.Payload, frame.OperationId, frame.IsPushNotification);
+            _logger?.LogRawReplyFrame("BLE", rawToLog, $"cmd=0x{frame.CommandId:X4} op=0x{frame.OperationId:X2} {summary}");
+            if (applied)
+                changed = true;
+        }
+
+        if (changed && _state.IsHardwareConnected)
             RaiseState();
+
+        return frames.Count;
     }
 
     private async Task<bool> SendBleFrameAsync(byte[] frame, CancellationToken ct)
@@ -280,8 +351,11 @@ public sealed class NothingBleClient : INothingTransport
             var chunks = NothingBleProtocol.ChunkForBleWrite(frame, NothingBleProtocol.DefaultBleAttPayloadSize);
             foreach (var chunk in chunks)
             {
-                if (!TryWriteCharacteristic(_deviceHandle, _writeChar.Value, chunk))
+                if (!TryWriteCharacteristic(_deviceHandle, _writeChar.Value, chunk, out int hr))
+                {
+                    _logger?.LogError("BLE", hr, "BLE GATT write characteristic failed.");
                     return false;
+                }
             }
             return true;
         }
@@ -291,18 +365,23 @@ public sealed class NothingBleClient : INothingTransport
         }
     }
 
-    private async Task PollNotifyCharacteristicAsync(CancellationToken ct)
+    private async Task<int> PollNotifyCharacteristicAsync(CancellationToken ct)
     {
         if (!_notifyChar.HasValue || _deviceHandle == INVALID_HANDLE_VALUE)
-            return;
+            return 0;
 
         await _ioLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            if (TryReadCharacteristic(_deviceHandle, _notifyChar.Value, out var data) && data.Length > 0)
+            if (TryReadCharacteristic(_deviceHandle, _notifyChar.Value, out var data, out int hr) && data.Length > 0)
             {
-                ProcessIncomingNotification(data);
+                return ProcessIncomingNotification(data);
             }
+            else if (hr != 0)
+            {
+                _logger?.LogError("BLE", hr, "BLE GATT notify read returned error.");
+            }
+            return 0;
         }
         finally
         {
@@ -310,14 +389,14 @@ public sealed class NothingBleClient : INothingTransport
         }
     }
 
-    private void DiscoverCharacteristics(IntPtr handle)
+    private int DiscoverCharacteristics(IntPtr handle, out int lastHr)
     {
-        int hr = BluetoothGATTGetServices(handle, 0, null, out ushort svcCount, BLUETOOTH_GATT_FLAG_NONE);
-        if (svcCount == 0) return;
+        lastHr = BluetoothGATTGetServices(handle, 0, null, out ushort svcCount, BLUETOOTH_GATT_FLAG_NONE);
+        if (svcCount == 0) return 0;
 
         var services = new BTH_LE_GATT_SERVICE[svcCount];
-        hr = BluetoothGATTGetServices(handle, svcCount, services, out _, BLUETOOTH_GATT_FLAG_NONE);
-        if (hr != 0) return;
+        lastHr = BluetoothGATTGetServices(handle, svcCount, services, out _, BLUETOOTH_GATT_FLAG_NONE);
+        if (lastHr != 0) return 0;
 
         for (int i = 0; i < services.Length; i++)
         {
@@ -351,17 +430,23 @@ public sealed class NothingBleClient : INothingTransport
                 }
             }
         }
+
+        return services.Length;
     }
 
-    private static string? FindBleDevicePath(string formattedMac)
+    private static string? FindBleDevicePath(string formattedMac, out int lastWin32Error)
     {
+        lastWin32Error = 0;
         string compactMac = formattedMac.Replace(":", "", StringComparison.Ordinal).ToLowerInvariant();
         if (compactMac.Length != 12) return null;
 
         Guid g = GuidBluetoothLeDeviceInterface;
         IntPtr devInfoSet = SetupDiGetClassDevsW(ref g, IntPtr.Zero, IntPtr.Zero, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE);
         if (devInfoSet == INVALID_HANDLE_VALUE || devInfoSet == IntPtr.Zero)
+        {
+            lastWin32Error = Marshal.GetLastWin32Error();
             return null;
+        }
 
         try
         {
@@ -398,16 +483,16 @@ public sealed class NothingBleClient : INothingTransport
         return null;
     }
 
-    private static bool TryReadCharacteristic(IntPtr handle, BTH_LE_GATT_CHARACTERISTIC ch, out byte[] value)
+    private static bool TryReadCharacteristic(IntPtr handle, BTH_LE_GATT_CHARACTERISTIC ch, out byte[] value, out int hr)
     {
         value = Array.Empty<byte>();
-        BluetoothGATTGetCharacteristicValue(handle, ref ch, 0, IntPtr.Zero, out ushort requiredSize, BLUETOOTH_GATT_FLAG_FORCE_READ_FROM_DEVICE);
+        hr = BluetoothGATTGetCharacteristicValue(handle, ref ch, 0, IntPtr.Zero, out ushort requiredSize, BLUETOOTH_GATT_FLAG_FORCE_READ_FROM_DEVICE);
         if (requiredSize <= 4) return false;
 
         IntPtr buf = Marshal.AllocHGlobal(requiredSize);
         try
         {
-            int hr = BluetoothGATTGetCharacteristicValue(handle, ref ch, requiredSize, buf, out _, BLUETOOTH_GATT_FLAG_FORCE_READ_FROM_DEVICE);
+            hr = BluetoothGATTGetCharacteristicValue(handle, ref ch, requiredSize, buf, out _, BLUETOOTH_GATT_FLAG_FORCE_READ_FROM_DEVICE);
             if (hr != 0) return false;
 
             int dataLen = Marshal.ReadInt32(buf);
@@ -423,7 +508,7 @@ public sealed class NothingBleClient : INothingTransport
         }
     }
 
-    private static bool TryWriteCharacteristic(IntPtr handle, BTH_LE_GATT_CHARACTERISTIC ch, byte[] data)
+    private static bool TryWriteCharacteristic(IntPtr handle, BTH_LE_GATT_CHARACTERISTIC ch, byte[] data, out int hr)
     {
         int totalSize = 4 + data.Length;
         IntPtr buf = Marshal.AllocHGlobal(totalSize);
@@ -431,7 +516,7 @@ public sealed class NothingBleClient : INothingTransport
         {
             Marshal.WriteInt32(buf, data.Length);
             Marshal.Copy(data, 0, buf + 4, data.Length);
-            int hr = BluetoothGATTSetCharacteristicValue(handle, ref ch, buf, 0, BLUETOOTH_GATT_FLAG_NONE);
+            hr = BluetoothGATTSetCharacteristicValue(handle, ref ch, buf, 0, BLUETOOTH_GATT_FLAG_NONE);
             return hr == 0;
         }
         finally

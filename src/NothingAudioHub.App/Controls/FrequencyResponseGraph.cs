@@ -159,10 +159,10 @@ public sealed class FrequencyResponseGraph : FrameworkElement
         // Transparent hit-test fill so hover events work across entire canvas
         dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h));
 
-        const double padLeft = 28.0;
-        const double padRight = 8.0;
+        const double padLeft = 30.0;
+        const double padRight = 10.0;
         const double padTop = 10.0;
-        const double padBottom = 18.0;
+        const double padBottom = 22.0;
 
         var plot = new Rect(padLeft, padTop, Math.Max(10, w - padLeft - padRight), Math.Max(10, h - padTop - padBottom));
 
@@ -183,7 +183,8 @@ public sealed class FrequencyResponseGraph : FrameworkElement
 
             string label = db > 0 ? $"+{db:0}" : $"{db:0}";
             var ft = new FormattedText(label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, monoTypeface, 9.0, AxisTextBrush, dpi);
-            dc.DrawText(ft, new Point(plot.Left - ft.Width - 5, y - ft.Height / 2.0));
+            double labelY = Math.Clamp(y - ft.Height / 2.0, 0, Math.Max(0, plot.Bottom - ft.Height));
+            dc.DrawText(ft, new Point(Math.Max(0, plot.Left - ft.Width - 5), labelY));
         }
 
         // Vertical log-frequency hairlines
@@ -193,8 +194,9 @@ public sealed class FrequencyResponseGraph : FrameworkElement
             dc.DrawLine(gridPen, new Point(x, plot.Top), new Point(x, plot.Bottom));
 
             var ft = new FormattedText(label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, monoTypeface, 8.5, AxisTextBrush, dpi);
-            double lx = Math.Clamp(x - ft.Width / 2.0, plot.Left - 4, plot.Right - ft.Width + 4);
-            dc.DrawText(ft, new Point(lx, plot.Bottom + 3));
+            double lx = Math.Clamp(x - ft.Width / 2.0, plot.Left - 4, Math.Max(plot.Left - 4, w - ft.Width - 2));
+            double ly = Math.Min(plot.Bottom + 4, Math.Max(0, h - ft.Height - 1));
+            dc.DrawText(ft, new Point(lx, ly));
         }
 
         var samples = Samples;

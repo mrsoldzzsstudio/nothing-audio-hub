@@ -16,8 +16,8 @@
     <!-- Crisp Stadium Rounded-Rectangle Toggle Pill (CornerRadius strictly <= Height/2) -->
     <Style x:Key="NothingPillToggleStyle" TargetType="ToggleButton">
         <Setter Property="Background" Value="{DynamicResource PillIdleBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource PillIdleFgBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PillBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
         <Setter Property="FontSize" Value="10" />
@@ -48,7 +48,8 @@
                             <Setter Property="Foreground" Value="{DynamicResource PillActiveFgBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.38" />
+                            <Setter TargetName="Root" Property="Opacity" Value="0.40" />
+                            <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -83,7 +84,8 @@
                             <Setter Property="Foreground" Value="{DynamicResource PillActiveFgBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.38" />
+                            <Setter TargetName="Root" Property="Opacity" Value="0.40" />
+                            <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -91,13 +93,13 @@
         </Setter>
     </Style>
 
-    <!-- Tactile Preset Button (Uniform 42px height; Red border + Red dot ONLY when active) -->
+    <!-- Tactile Preset Button (Uniform 36px height; Red border + Red dot ONLY when active) -->
     <Style x:Key="NothingPresetButtonStyle" TargetType="RadioButton">
         <Setter Property="Background" Value="{DynamicResource PillIdleBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PillBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Height" Value="42" />
+        <Setter Property="Height" Value="36" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
@@ -107,8 +109,8 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="10"
-                            Padding="11,0">
+                            CornerRadius="9"
+                            Padding="10,0">
                         <Grid VerticalAlignment="Center">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -156,7 +158,7 @@
     <Style x:Key="NothingMiniButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="{DynamicResource PillIdleBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PillBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
         <Setter Property="FontSize" Value="10" />
@@ -185,7 +187,8 @@
                             <Setter Property="Foreground" Value="#FFFFFF" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.4" />
+                            <Setter TargetName="Root" Property="Opacity" Value="0.40" />
+                            <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -201,7 +204,7 @@
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <!-- Whisper-Subtle Monochrome Signature Link on Main Window (Opens About Modal) -->
+    <!-- Whisper-Subtle Monochrome Signature Link on Main Window (Opens About Modal; WCAG AA readable) -->
     <Style x:Key="NothingSignatureButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
@@ -209,7 +212,7 @@
         <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
         <Setter Property="FontSize" Value="8.8" />
         <Setter Property="Padding" Value="4,1" />
-        <Setter Property="Opacity" Value="0.68" />
+        <Setter Property="Opacity" Value="0.92" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">

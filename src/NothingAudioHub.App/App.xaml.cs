@@ -16,8 +16,13 @@ public partial class App : Application
     private MainViewModel? _viewModel;
     private MainWindow? _mainWindow;
     private Forms.NotifyIcon? _trayIcon;
+    private Forms.ContextMenuStrip? _trayMenu;
+    private Forms.ToolStripMenuItem? _ancSubMenu;
     private Forms.ToolStripMenuItem? _presetSubMenu;
+    private Font? _trayMenuFont;
     private Icon? _currentTrayIconHandle;
+    private int? _lastTrayBatteryPercent = int.MinValue;
+    private bool? _lastTrayConnected;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -38,6 +43,7 @@ public partial class App : Application
         _mainWindow = new MainWindow(_viewModel);
         SetupTrayIcon();
         RebuildTrayPresetMenu(_viewModel.ActiveDevice);
+        ApplyTrayMenuTheme(_viewModel.IsDarkTheme);
         UpdateTrayIcon(HardwareSessionManager.CreatePreviewState(_viewModel.ActiveDevice.ModelId));
 
         bool startMinimizedToTray = e.Args.Any(a => a.Equals("--tray", StringComparison.OrdinalIgnoreCase));
@@ -47,6 +53,11 @@ public partial class App : Application
         }
 
         await _viewModel.StartInitialDiscoveryAsync();
+
+        if (startMinimizedToTray)
+        {
+            _viewModel.TrimMemoryForTray("tray startup");
+        }
     }
 
     private void ApplyTheme(bool isDark)
@@ -58,29 +69,37 @@ public partial class App : Application
             Resources.MergedDictionaries[0] = nextTheme;
         else
             Resources.MergedDictionaries.Add(nextTheme);
+
+        ApplyTrayMenuTheme(isDark);
     }
 
     private void SetupTrayIcon()
     {
+        _trayMenuFont = new Font("Segoe UI", 9.25f, System.Drawing.FontStyle.Regular);
+
         _trayIcon = new Forms.NotifyIcon
         {
             Visible = true,
-            Text = "NOTHING AUDIO HUB v1.1"
+            Text = "NOTHING AUDIO HUB v1.1.3"
         };
 
-        var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("Open NOTHING AUDIO HUB v1.1", null, (_, _) => ShowPopoverWindow());
+        var menu = new Forms.ContextMenuStrip
+        {
+            DropShadowEnabled = true
+        };
+
+        menu.Items.Add("Open NOTHING AUDIO HUB v1.1.3", null, (_, _) => ShowPopoverWindow());
         menu.Items.Add(new Forms.ToolStripSeparator());
 
-        var ancMenu = new Forms.ToolStripMenuItem("Noise Control");
-        ancMenu.DropDownItems.Add("ANC — High", null, (_, _) => _viewModel?.SetAncLevelCommand.Execute("High"));
-        ancMenu.DropDownItems.Add("ANC — Mid", null, (_, _) => _viewModel?.SetAncLevelCommand.Execute("Mid"));
-        ancMenu.DropDownItems.Add("ANC — Low", null, (_, _) => _viewModel?.SetAncLevelCommand.Execute("Low"));
-        ancMenu.DropDownItems.Add("ANC — Adaptive", null, (_, _) => _viewModel?.SetAncLevelCommand.Execute("Adaptive"));
-        ancMenu.DropDownItems.Add(new Forms.ToolStripSeparator());
-        ancMenu.DropDownItems.Add("Transparency", null, (_, _) => _viewModel?.SetNoiseControlCommand.Execute("Transparency"));
-        ancMenu.DropDownItems.Add("Off", null, (_, _) => _viewModel?.SetNoiseControlCommand.Execute("Off"));
-        menu.Items.Add(ancMenu);
+        _ancSubMenu = new Forms.ToolStripMenuItem("Noise Control");
+        _ancSubMenu.DropDownItems.Add("ANC — High", null, (_, _) => _viewModel?.SetAncLevelCommand.Execute("High"));
+        _ancSubMenu.DropDownItems.Add("ANC — Mid", null, (_, _) => _viewModel?.SetAncLevelCommand.Execute("Mid"));
+        _ancSubMenu.DropDownItems.Add("ANC — Low", null, (_, _) => _viewModel?.SetAncLevelCommand.Execute("Low"));
+        _ancSubMenu.DropDownItems.Add("ANC — Adaptive", null, (_, _) => _viewModel?.SetAncLevelCommand.Execute("Adaptive"));
+        _ancSubMenu.DropDownItems.Add(new Forms.ToolStripSeparator());
+        _ancSubMenu.DropDownItems.Add("Transparency", null, (_, _) => _viewModel?.SetNoiseControlCommand.Execute("Transparency"));
+        _ancSubMenu.DropDownItems.Add("Off", null, (_, _) => _viewModel?.SetNoiseControlCommand.Execute("Off"));
+        menu.Items.Add(_ancSubMenu);
 
         _presetSubMenu = new Forms.ToolStripMenuItem("Community EQ Preset");
         menu.Items.Add(_presetSubMenu);
@@ -89,6 +108,9 @@ public partial class App : Application
         menu.Items.Add("Scan Bluetooth Devices", null, (_, _) => _viewModel?.ScanHardwareCommand.Execute(null));
         menu.Items.Add("Quit NOTHING AUDIO HUB", null, async (_, _) => await ExitApplicationAsync());
 
+        menu.Opening += (_, _) => SyncTrayMenuCheckedState();
+
+        _trayMenu = menu;
         _trayIcon.ContextMenuStrip = menu;
         _trayIcon.MouseClick += (_, args) =>
         {
@@ -97,6 +119,39 @@ public partial class App : Application
                 Dispatcher.Invoke(TogglePopoverWindow);
             }
         };
+    }
+
+    private void ApplyTrayMenuTheme(bool isDark)
+    {
+        if (_trayMenu is null || _trayMenuFont is null)
+            return;
+
+        NothingTrayMenuRenderer.ApplyToMenu(_trayMenu, isDark, _trayMenuFont);
+    }
+
+    private void SyncTrayMenuCheckedState()
+    {
+        if (_viewModel is null)
+            return;
+
+        if (_ancSubMenu is not null)
+        {
+            _ancSubMenu.Enabled = _viewModel.IsLiveHardwareConnected;
+        }
+
+        if (_presetSubMenu is not null)
+        {
+            string activeId = _viewModel.ActivePreset.Id;
+            for (int i = 0; i < _presetSubMenu.DropDownItems.Count; i++)
+            {
+                if (_presetSubMenu.DropDownItems[i] is Forms.ToolStripMenuItem item)
+                {
+                    item.Checked = item.Tag is string id && id == activeId;
+                }
+            }
+        }
+
+        ApplyTrayMenuTheme(_viewModel.IsDarkTheme);
     }
 
     private void RebuildTrayPresetMenu(DeviceProfile device)
@@ -108,25 +163,45 @@ public partial class App : Application
         {
             int capturedIndex = i;
             var preset = device.Presets[i];
-            _presetSubMenu.DropDownItems.Add(preset.DisplayTitle, null, (_, _) =>
-                Dispatcher.Invoke(() => _viewModel?.SelectPresetCommand.Execute(capturedIndex)));
+            var item = new Forms.ToolStripMenuItem(preset.DisplayTitle, null, (_, _) =>
+                Dispatcher.Invoke(() => _viewModel?.SelectPresetCommand.Execute(capturedIndex)))
+            {
+                Tag = preset.Id
+            };
+            _presetSubMenu.DropDownItems.Add(item);
         }
+
+        if (_viewModel is not null)
+            ApplyTrayMenuTheme(_viewModel.IsDarkTheme);
     }
 
     private void UpdateTrayIcon(LiveDeviceState state)
     {
         if (_trayIcon is null) return;
 
-        var oldIcon = _currentTrayIconHandle;
-        _currentTrayIconHandle = TrayIconRenderer.CreateDotMatrixBatteryIcon(
-            state.Battery.HeadlinePercent,
-            state.IsHardwareConnected);
+        int? pct = state.IsHardwareConnected ? state.Battery.HeadlinePercent : null;
+        if (_currentTrayIconHandle is null
+            || _lastTrayBatteryPercent != pct
+            || _lastTrayConnected != state.IsHardwareConnected)
+        {
+            var oldIcon = _currentTrayIconHandle;
+            _currentTrayIconHandle = TrayIconRenderer.CreateDotMatrixBatteryIcon(
+                pct,
+                state.IsHardwareConnected);
 
-        _trayIcon.Icon = _currentTrayIconHandle;
-        oldIcon?.Dispose();
+            _trayIcon.Icon = _currentTrayIconHandle;
+            oldIcon?.Dispose();
+
+            _lastTrayBatteryPercent = pct;
+            _lastTrayConnected = state.IsHardwareConnected;
+        }
+
+        if (_ancSubMenu is not null)
+            _ancSubMenu.Enabled = state.IsHardwareConnected;
 
         string modelShort = _viewModel?.ActiveDevice.ShortName ?? "NOTHING AUDIO";
-        string tooltip = $"{modelShort} · {state.Battery.FormatDetail()}";
+        string statusDetail = state.IsHardwareConnected ? state.Battery.FormatDetail() : "Not connected";
+        string tooltip = $"{modelShort} · {statusDetail}";
         // NotifyIcon.Text has a strict 63-character Win32 limit
         _trayIcon.Text = tooltip.Length > 63 ? tooltip[..63] : tooltip;
     }
@@ -156,6 +231,12 @@ public partial class App : Application
             _trayIcon.Dispose();
             _trayIcon = null;
         }
+
+        _trayMenu?.Dispose();
+        _trayMenu = null;
+
+        _trayMenuFont?.Dispose();
+        _trayMenuFont = null;
 
         _currentTrayIconHandle?.Dispose();
         _currentTrayIconHandle = null;

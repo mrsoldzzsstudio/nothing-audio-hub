@@ -8,7 +8,8 @@ public sealed record NothingFrame(
     ushort CommandId,
     byte OperationId,
     byte[] Payload,
-    bool IsPushNotification);
+    bool IsPushNotification,
+    byte[]? RawBytes = null);
 
 /// <summary>
 /// Clean-room implementation of the community-documented Nothing RFCOMM / ear-web
@@ -180,8 +181,9 @@ public static class NothingProtocol
         var payload = payloadLen > 0
             ? buffer.Slice(HeaderLength, payloadLen).ToArray()
             : Array.Empty<byte>();
+        var rawBytes = buffer.Slice(0, fullFrameLen).ToArray();
 
-        frame = new NothingFrame(headerType, commandId, opId, payload, isPush);
+        frame = new NothingFrame(headerType, commandId, opId, payload, isPush, rawBytes);
         bytesConsumed = fullFrameLen;
         return true;
     }
@@ -484,6 +486,94 @@ public static class NothingProtocol
             return true;
         }
 
+        return false;
+    }
+
+    /// <summary>
+    /// Builds the ordered initial handshake probe frames used to verify a live device responds
+    /// before marking the session connected. Includes Flat EQ switch read (0xC060) for Headphone (1) Pro.
+    /// </summary>
+    public static IReadOnlyList<byte[]> BuildHandshakeProbeFrames(DeviceModelId modelId, Func<byte> nextOp)
+    {
+        var frames = new List<byte[]>(4)
+        {
+            BuildReadBatteryFrame(nextOp()),
+            BuildReadFirmwareFrame(nextOp()),
+            BuildReadAncFrame(nextOp())
+        };
+
+        if (modelId == DeviceModelId.Headphone1Pro)
+        {
+            frames.Add(BuildReadFlatEqSwitchFrame(nextOp()));
+        }
+
+        return frames;
+    }
+
+    /// <summary>
+    /// Applies a decoded Nothing protocol reply or push frame to <paramref name="state"/>
+    /// across both RFCOMM and BLE transports, including Headphone (1) Pro Flat EQ switch updates.
+    /// </summary>
+    public static bool ApplyFrameToState(LiveDeviceState state, NothingFrame frame, out string? summary)
+    {
+        summary = null;
+
+        if (NothingBleProtocol.TryParsePhysicalFlatEqSwitch(frame, out bool flatLocked))
+        {
+            state.PhysicalFlatEqSwitchLocked = flatLocked;
+            if (flatLocked && state.NoiseControl == NoiseControlMode.Transparency)
+            {
+                state.NoiseControl = NoiseControlMode.Off;
+            }
+            summary = $"FlatEqSwitchLocked={flatLocked}";
+            return true;
+        }
+
+        if (ParseBatteryResponse(frame, state.ModelId == DeviceModelId.Ear3, out var battery))
+        {
+            state.Battery = battery;
+            summary = $"Battery={battery.FormatDetail()}";
+            return true;
+        }
+
+        if (TryParseFirmware(frame, out var fw))
+        {
+            state.FirmwareVersion = fw;
+            summary = $"Firmware={fw}";
+            return true;
+        }
+
+        if (TryParseAnc(frame, out var mode, out var level))
+        {
+            state.NoiseControl = mode;
+            if (mode == NoiseControlMode.Anc)
+                state.AncStrength = level;
+            summary = mode == NoiseControlMode.Anc ? $"ANC={level}" : $"NoiseControl={mode}";
+            return true;
+        }
+
+        if (TryParseLowLatency(frame, out var ll))
+        {
+            state.LowLatencyEnabled = ll;
+            summary = $"LowLatency={ll}";
+            return true;
+        }
+
+        if (TryParseInEar(frame, out var inEar))
+        {
+            state.InEarDetectionEnabled = inEar;
+            summary = $"InEarDetection={inEar}";
+            return true;
+        }
+
+        if (TryParseEqSlot(frame, out var eqSlot))
+        {
+            state.OnboardEq = eqSlot;
+            summary = $"OnboardEq={eqSlot}";
+            return true;
+        }
+
+        summary = $"UnhandledCmd=0x{frame.CommandId:X4} (len={frame.Payload.Length}, push={frame.IsPushNotification})";
         return false;
     }
 }

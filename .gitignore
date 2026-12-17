@@ -1,0 +1,30 @@
+# .NET / Visual Studio / Rider build artifacts
+[Bb]in/
+[Oo]bj/
+dist/
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.log
+*.tmp
+
+# Published executables & release archives
+*.exe
+*.dll
+*.pdb
+*.zip
+
+# Test results & coverage
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+coverage*.xml
+*.trx
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini

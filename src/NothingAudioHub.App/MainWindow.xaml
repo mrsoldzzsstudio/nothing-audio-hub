@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:NothingAudioHub.App.Controls"
         xmlns:vm="clr-namespace:NothingAudioHub.App.ViewModels"
-        Title="NOTHING AUDIO HUB v1.1"
+        Title="NOTHING AUDIO HUB v1.1.3"
         Width="{Binding WindowTargetWidth, Mode=OneWay}"
         Height="680"
         WindowStyle="None"
@@ -31,20 +31,20 @@
             <!-- ============================================================ -->
             <!-- PRIMARY SINGLE-VIEW POPOVER (450 x 680 px)                   -->
             <!-- ============================================================ -->
-            <Grid Grid.Column="0" Margin="14,12,14,12">
+            <Grid Grid.Column="0" Margin="14,10,14,10">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" /> <!-- 0: Header & Model Switcher -->
                     <RowDefinition Height="Auto" /> <!-- 1: Smart Context Notice -->
                     <RowDefinition Height="Auto" /> <!-- 2: Noise Control Module -->
-                    <RowDefinition Height="*" />    <!-- 3: Lab FR Graph (absorbs extra space cleanly) -->
+                    <RowDefinition Height="*" />    <!-- 3: Lab FR Graph (guaranteed full height & unclipped labels) -->
                     <RowDefinition Height="Auto" /> <!-- 4: 5 Community Presets (locked uniform heights) -->
                     <RowDefinition Height="Auto" /> <!-- 5: Footer Utility Row -->
                 </Grid.RowDefinitions>
 
                 <!-- 1. HEADER BAR -->
-                <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                <StackPanel Grid.Row="0" Margin="0,0,0,6">
                     <!-- Brand + Connection Pill + Battery Dot-Matrix + Theme/Hide -->
-                    <Grid Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown" Margin="0,0,0,9">
+                    <Grid Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown" Margin="0,0,0,7">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -64,10 +64,10 @@
                                          Fill="{DynamicResource NothingRedBrush}" />
                             </StackPanel>
 
-                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Margin="0,5,0,0" VerticalAlignment="Center">
                                 <!-- Live Connection Pill (crisp rounded rectangle) -->
                                 <Border Background="{DynamicResource CardBrush}"
-                                        BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderBrush="{DynamicResource PillBorderBrush}"
                                         BorderThickness="1"
                                         CornerRadius="7"
                                         Padding="7,2.5">
@@ -82,32 +82,25 @@
                                     </StackPanel>
                                 </Border>
 
-                                <TextBlock Text="{Binding BatteryDetail}"
-                                           Margin="7,0,0,0"
-                                           VerticalAlignment="Center"
-                                           FontFamily="{StaticResource MonoFont}"
-                                           FontSize="9.2"
-                                           Foreground="{DynamicResource SecondaryTextBrush}" />
-
                                 <!-- Whisper-Subtle Quiet Luxury MRSOLDZ.STUDIO Signature (Opens About Modal) -->
                                 <Button Content="· MRSOLDZ.STUDIO"
                                         Command="{Binding ToggleAboutCommand}"
                                         Style="{StaticResource NothingSignatureButtonStyle}"
-                                        Margin="4,0,0,0"
+                                        Margin="6,0,0,0"
                                         VerticalAlignment="Center"
-                                        ToolTip="About NOTHING AUDIO HUB v1.1 by MRSOLDZ.STUDIO" />
+                                        ToolTip="About NOTHING AUDIO HUB v1.1.3 by MRSOLDZ.STUDIO" />
                             </StackPanel>
                         </StackPanel>
 
-                        <!-- Right: Dot-Matrix Battery Readout + Theme + Hide -->
+                        <!-- Right: Single Large Dot-Matrix Battery Readout + Theme + Hide -->
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <Border Background="{DynamicResource CardBrush}"
-                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderBrush="{DynamicResource PillBorderBrush}"
                                     BorderThickness="1"
                                     CornerRadius="9"
                                     Padding="8,5"
                                     Margin="0,0,5,0"
-                                    ToolTip="{Binding FirmwareLabel}">
+                                    ToolTip="{Binding BatteryTooltipText}">
                                 <controls:DotMatrixText Text="{Binding BatteryHeadline}"
                                                         DotSize="1.85"
                                                         DotSpacing="0.8"
@@ -137,36 +130,62 @@
                             BorderBrush="{DynamicResource BorderBrush}"
                             BorderThickness="1"
                             CornerRadius="11"
-                            Padding="3">
-                        <UniformGrid Columns="3">
-                            <ToggleButton Content="HEADPHONE (1) PRO"
+                            Padding="2.5">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.36*" />
+                                <ColumnDefinition Width="0.98*" />
+                                <ColumnDefinition Width="0.66*" />
+                            </Grid.ColumnDefinitions>
+
+                            <ToggleButton Grid.Column="0"
                                           IsChecked="{Binding IsHeadphone1ProSelected, Mode=OneWay}"
                                           Command="{Binding SelectModelCommand}"
                                           CommandParameter="headphone-1-pro"
                                           Style="{StaticResource NothingCompactPillToggleStyle}"
                                           BorderThickness="0"
-                                          FontSize="9.3"
-                                          Padding="4,5"
-                                          Margin="0,0,2,0" />
-                            <ToggleButton Content="HEADPHONE (1)"
+                                          FontSize="9.1"
+                                          Padding="4,4.5"
+                                          Margin="0,0,2,0"
+                                          ToolTip="Headphone (1) Pro support is in beta.">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="HEADPHONE (1) PRO" VerticalAlignment="Center" />
+                                    <Border Background="{DynamicResource NothingRedBrush}"
+                                            CornerRadius="4"
+                                            Padding="4,1"
+                                            Margin="5,0,0,0"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="BETA"
+                                                   FontFamily="{StaticResource MonoFont}"
+                                                   FontSize="7.2"
+                                                   FontWeight="Bold"
+                                                   Foreground="#FFFFFF" />
+                                    </Border>
+                                </StackPanel>
+                            </ToggleButton>
+
+                            <ToggleButton Grid.Column="1"
+                                          Content="HEADPHONE (1)"
                                           IsChecked="{Binding IsHeadphone1Selected, Mode=OneWay}"
                                           Command="{Binding SelectModelCommand}"
                                           CommandParameter="headphone-1"
                                           Style="{StaticResource NothingCompactPillToggleStyle}"
                                           BorderThickness="0"
-                                          FontSize="9.3"
-                                          Padding="4,5"
+                                          FontSize="9.1"
+                                          Padding="4,4.5"
                                           Margin="1,0,1,0" />
-                            <ToggleButton Content="EAR (3)"
+
+                            <ToggleButton Grid.Column="2"
+                                          Content="EAR (3)"
                                           IsChecked="{Binding IsEar3Selected, Mode=OneWay}"
                                           Command="{Binding SelectModelCommand}"
                                           CommandParameter="ear-3"
                                           Style="{StaticResource NothingCompactPillToggleStyle}"
                                           BorderThickness="0"
-                                          FontSize="9.3"
-                                          Padding="4,5"
+                                          FontSize="9.1"
+                                          Padding="4,4.5"
                                           Margin="2,0,0,0" />
-                        </UniformGrid>
+                        </Grid>
                     </Border>
                 </StackPanel>
 
@@ -177,8 +196,8 @@
                         BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1"
                         CornerRadius="10"
-                        Padding="10,6"
-                        Margin="0,0,0,8">
+                        Padding="9,5"
+                        Margin="0,0,0,6">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -196,6 +215,7 @@
                                    Text="{Binding ConnectionNotice.Message}"
                                    FontFamily="{StaticResource UiFont}"
                                    FontSize="10.2"
+                                   LineHeight="13.5"
                                    TextWrapping="Wrap"
                                    VerticalAlignment="Center"
                                    Foreground="{DynamicResource SecondaryTextBrush}" />
@@ -205,16 +225,16 @@
                                 Command="{Binding ScanHardwareCommand}"
                                 Style="{StaticResource NothingMiniButtonStyle}"
                                 FontSize="9"
-                                Padding="8,3"
+                                Padding="8,2.5"
                                 Margin="8,0,0,0"
                                 VerticalAlignment="Center" />
                     </Grid>
                 </Border>
 
-                <!-- 2. NOISE CONTROL MODULE -->
-                <Border Grid.Row="2" Style="{StaticResource NothingCardStyle}" Padding="10,9" Margin="0,0,0,8">
+                <!-- 2. NOISE CONTROL MODULE (Disabled & unselected when no hardware is connected) -->
+                <Border Grid.Row="2" Style="{StaticResource NothingCardStyle}" Padding="10,7" Margin="0,0,0,6">
                     <StackPanel>
-                        <Grid Margin="0,0,0,7">
+                        <Grid Margin="0,0,0,5">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -231,11 +251,12 @@
                             <ToggleButton Grid.Column="1"
                                           Content="WEAR DETECT"
                                           IsChecked="{Binding InEarDetectionEnabled, Mode=OneWay}"
+                                          IsEnabled="{Binding IsLiveHardwareConnected}"
                                           Command="{Binding ToggleInEarCommand}"
                                           Style="{StaticResource NothingCompactPillToggleStyle}"
                                           FontSize="8.8"
-                                          MinHeight="22"
-                                          Padding="9,2.5"
+                                          MinHeight="20"
+                                          Padding="9,2"
                                           ToolTip="Toggle Auto-Pause / In-Ear Detection" />
                         </Grid>
 
@@ -243,9 +264,12 @@
                         <UniformGrid Columns="3">
                             <ToggleButton Content="ANC"
                                           IsChecked="{Binding IsAncActive, Mode=OneWay}"
+                                          IsEnabled="{Binding IsLiveHardwareConnected}"
                                           Command="{Binding SetNoiseControlCommand}"
                                           CommandParameter="Anc"
                                           Style="{StaticResource NothingPillToggleStyle}"
+                                          MinHeight="26"
+                                          Padding="10,4.5"
                                           Margin="0,0,4,0" />
                             <ToggleButton Content="TRANSPARENCY"
                                           IsChecked="{Binding IsTransparencyActive, Mode=OneWay}"
@@ -253,49 +277,66 @@
                                           Command="{Binding SetNoiseControlCommand}"
                                           CommandParameter="Transparency"
                                           Style="{StaticResource NothingPillToggleStyle}"
+                                          MinHeight="26"
+                                          Padding="10,4.5"
                                           Margin="2,0,2,0" />
                             <ToggleButton Content="OFF"
                                           IsChecked="{Binding IsNoiseControlOff, Mode=OneWay}"
+                                          IsEnabled="{Binding IsLiveHardwareConnected}"
                                           Command="{Binding SetNoiseControlCommand}"
                                           CommandParameter="Off"
                                           Style="{StaticResource NothingPillToggleStyle}"
+                                          MinHeight="26"
+                                          Padding="10,4.5"
                                           Margin="4,0,0,0" />
                         </UniformGrid>
 
-                        <!-- Compact ANC Level Selector (Shown when ANC is active) -->
+                        <!-- Compact ANC Level Selector (Shown active under ANC or visibly disabled when disconnected) -->
                         <UniformGrid Columns="4"
-                                     Margin="0,7,0,0"
-                                     Visibility="{Binding IsAncActive, Converter={StaticResource BoolToVis}}">
+                                     Margin="0,5,0,0"
+                                     Visibility="{Binding ShowAncLevelsRow, Converter={StaticResource BoolToVis}}">
                             <ToggleButton Content="HIGH"
                                           IsChecked="{Binding IsAncHigh, Mode=OneWay}"
+                                          IsEnabled="{Binding IsLiveHardwareConnected}"
                                           Command="{Binding SetAncLevelCommand}"
                                           CommandParameter="High"
                                           Style="{StaticResource NothingCompactPillToggleStyle}"
+                                          MinHeight="22"
+                                          Padding="8,3"
                                           Margin="0,0,3,0" />
                             <ToggleButton Content="MID"
                                           IsChecked="{Binding IsAncMid, Mode=OneWay}"
+                                          IsEnabled="{Binding IsLiveHardwareConnected}"
                                           Command="{Binding SetAncLevelCommand}"
                                           CommandParameter="Mid"
                                           Style="{StaticResource NothingCompactPillToggleStyle}"
+                                          MinHeight="22"
+                                          Padding="8,3"
                                           Margin="2,0,2,0" />
                             <ToggleButton Content="LOW"
                                           IsChecked="{Binding IsAncLow, Mode=OneWay}"
+                                          IsEnabled="{Binding IsLiveHardwareConnected}"
                                           Command="{Binding SetAncLevelCommand}"
                                           CommandParameter="Low"
                                           Style="{StaticResource NothingCompactPillToggleStyle}"
+                                          MinHeight="22"
+                                          Padding="8,3"
                                           Margin="2,0,2,0" />
                             <ToggleButton Content="ADAPTIVE"
                                           IsChecked="{Binding IsAncAdaptive, Mode=OneWay}"
+                                          IsEnabled="{Binding IsLiveHardwareConnected}"
                                           Command="{Binding SetAncLevelCommand}"
                                           CommandParameter="Adaptive"
                                           Style="{StaticResource NothingCompactPillToggleStyle}"
+                                          MinHeight="22"
+                                          Padding="8,3"
                                           Margin="3,0,0,0" />
                         </UniformGrid>
                     </StackPanel>
                 </Border>
 
-                <!-- 3. LAB FREQUENCY RESPONSE VISUALIZER (Flex height so presets stay locked at uniform 42px) -->
-                <Border Grid.Row="3" Style="{StaticResource NothingCardStyle}" Padding="10,8" Margin="0,0,0,8">
+                <!-- 3. LAB FREQUENCY RESPONSE VISUALIZER (Guaranteed full height & unclipped axis labels in every state) -->
+                <Border Grid.Row="3" Style="{StaticResource NothingCardStyle}" Padding="10,7" Margin="0,0,0,6">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -334,7 +375,7 @@
                         </Grid>
 
                         <controls:FrequencyResponseGraph Grid.Row="1"
-                                                         MinHeight="126"
+                                                         MinHeight="144"
                                                          Samples="{Binding CurveSamples}"
                                                          ActiveBands="{Binding CurrentBandModels}"
                                                          ShowBandNodes="{Binding IsPeqDrawerOpen}"
@@ -347,10 +388,10 @@
                     </Grid>
                 </Border>
 
-                <!-- 4. FIVE COMMUNITY EQ PRESETS (Uniform 42px cards; red code ONLY on active card) -->
-                <Border Grid.Row="4" Style="{StaticResource NothingCardStyle}" Padding="10,9" Margin="0,0,0,8">
+                <!-- 4. FIVE COMMUNITY EQ PRESETS (Uniform 36px cards; red code ONLY on active card) -->
+                <Border Grid.Row="4" Style="{StaticResource NothingCardStyle}" Padding="10,7" Margin="0,0,0,6">
                     <StackPanel>
-                        <Grid Margin="0,0,0,7">
+                        <Grid Margin="0,0,0,5">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -369,26 +410,26 @@
                                         Command="{Binding ExportApoCommand}"
                                         Style="{StaticResource NothingMiniButtonStyle}"
                                         FontSize="8.8"
-                                        Padding="7,2.5"
+                                        Padding="7,2"
                                         Margin="0,0,4,0"
                                         ToolTip="Export active 8-band PEQ as Equalizer APO .txt" />
                                 <Button Content="NOTHING X"
                                         Command="{Binding CopyNothingXCommand}"
                                         Style="{StaticResource NothingMiniButtonStyle}"
                                         FontSize="8.8"
-                                        Padding="7,2.5"
+                                        Padding="7,2"
                                         ToolTip="Copy exact 8-band values for Nothing X mobile app" />
                             </StackPanel>
                         </Grid>
 
-                        <!-- Primary Preset 01 (Uniform 42px height; code turns Red ONLY when active) -->
+                        <!-- Primary Preset 01 (Uniform 36px height; code turns Red ONLY when active) -->
                         <RadioButton GroupName="EqPresetGroup"
                                      DataContext="{Binding PrimaryPreset}"
                                      IsChecked="{Binding IsSelected, Mode=OneWay}"
                                      Command="{Binding DataContext.SelectPresetCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                      CommandParameter="{Binding}"
                                      Style="{StaticResource NothingPresetButtonStyle}"
-                                     Margin="0,0,0,6">
+                                     Margin="0,0,0,5">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Code}"
                                            Style="{StaticResource NothingPresetCodeTextStyle}"
@@ -396,13 +437,13 @@
                                            Margin="0,0,8,0" />
                                 <TextBlock Text="{Binding Name}"
                                            FontFamily="{StaticResource MonoFont}"
-                                           FontSize="10.8"
+                                           FontSize="10.6"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource PrimaryTextBrush}" />
                             </StackPanel>
                         </RadioButton>
 
-                        <!-- Presets 02-05 (Clean 2x2 Tactile Grid, strictly uniform 42px height) -->
+                        <!-- Presets 02-05 (Clean 2x2 Tactile Grid, strictly uniform 36px height) -->
                         <ItemsControl ItemsSource="{Binding SecondaryPresets}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -416,7 +457,7 @@
                                                  Command="{Binding DataContext.SelectPresetCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                  CommandParameter="{Binding}"
                                                  Style="{StaticResource NothingPresetButtonStyle}"
-                                                 Margin="0,0,5,5">
+                                                 Margin="0,0,5,4">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Code}"
                                                        Style="{StaticResource NothingPresetCodeTextStyle}"
@@ -438,12 +479,12 @@
                                 BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8"
-                                Padding="9,6"
-                                Margin="0,2,0,0">
+                                Padding="8,5"
+                                Margin="0,1,0,0">
                             <TextBlock Text="{Binding ActiveAcousticDescription}"
                                        FontFamily="{StaticResource UiFont}"
-                                       FontSize="10.4"
-                                       LineHeight="14.5"
+                                       FontSize="10.2"
+                                       LineHeight="13.8"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource SecondaryTextBrush}" />
                         </Border>
@@ -462,10 +503,12 @@
                     <ToggleButton Grid.Column="0"
                                   Content="LOW LATENCY"
                                   IsChecked="{Binding LowLatencyEnabled, Mode=OneWay}"
+                                  IsEnabled="{Binding IsLiveHardwareConnected}"
                                   Command="{Binding ToggleLowLatencyCommand}"
                                   Style="{StaticResource NothingPillToggleStyle}"
                                   FontSize="9.3"
-                                  Padding="10,5"
+                                  MinHeight="26"
+                                  Padding="10,4.5"
                                   Margin="0,0,5,0" />
 
                     <ToggleButton Grid.Column="1"
@@ -474,7 +517,8 @@
                                   Command="{Binding ToggleApoSyncCommand}"
                                   Style="{StaticResource NothingPillToggleStyle}"
                                   FontSize="9.3"
-                                  Padding="10,5"
+                                  MinHeight="26"
+                                  Padding="10,4.5"
                                   Margin="0,0,5,0"
                                   ToolTip="Sync active PEQ to Equalizer APO (C:\Program Files\EqualizerAPO\config\nothing_audio_hub.txt)" />
 
@@ -483,7 +527,8 @@
                                   IsChecked="{Binding IsPeqDrawerOpen, Mode=TwoWay}"
                                   Style="{StaticResource NothingPillToggleStyle}"
                                   FontSize="9.3"
-                                  Padding="10,5"
+                                  MinHeight="26"
+                                  Padding="10,4.5"
                                   Margin="0,0,5,0" />
 
                     <Button Grid.Column="3"
@@ -492,7 +537,7 @@
                             Style="{StaticResource NothingMiniButtonStyle}"
                             FontWeight="Bold"
                             Width="30"
-                            Height="28"
+                            Height="26"
                             Padding="0"
                             ToolTip="About / Specs / MRSOLDZ.STUDIO" />
                 </Grid>
@@ -851,7 +896,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <controls:MrsoldzLogo Height="52" HorizontalAlignment="Left" />
-                                <TextBlock Text="NOTHING AUDIO HUB  v1.1.1"
+                                <TextBlock Text="NOTHING AUDIO HUB  v1.1.3"
                                            FontFamily="{StaticResource MonoFont}"
                                            FontSize="9.5"
                                            FontWeight="SemiBold"
@@ -914,7 +959,7 @@
                                 Padding="10"
                                 Margin="0,0,0,10">
                             <StackPanel>
-                                <TextBlock Text="{Binding ActiveDevice.Name}"
+                                <TextBlock Text="{Binding ActiveDeviceDisplayName}"
                                            FontFamily="{StaticResource MonoFont}"
                                            FontSize="11"
                                            FontWeight="Bold"
@@ -930,6 +975,11 @@
                                            FontSize="9.5"
                                            Foreground="{DynamicResource SecondaryTextBrush}"
                                            Margin="0,4,0,0" />
+                                <TextBlock Text="{Binding FirmwareLabel, StringFormat=Firmware: {0}}"
+                                           FontFamily="{StaticResource MonoFont}"
+                                           FontSize="9.5"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                           Margin="0,2,0,0" />
                                 <TextBlock Text="{Binding LabScoresLine}"
                                            FontFamily="{StaticResource MonoFont}"
                                            FontSize="9.5"
@@ -995,10 +1045,17 @@
                             </StackPanel>
                         </Border>
 
-                        <Button Content="QUIT APPLICATION"
-                                Click="QuitApp_Click"
-                                Style="{StaticResource NothingMiniButtonStyle}"
-                                Margin="0,11,0,0" />
+                        <UniformGrid Columns="2" Margin="0,10,0,0">
+                            <Button Content="OPEN LOG"
+                                    Command="{Binding OpenDiagnosticLogCommand}"
+                                    Style="{StaticResource NothingMiniButtonStyle}"
+                                    Margin="0,0,4,0"
+                                    ToolTip="Open diagnostic log (%LOCALAPPDATA%\NothingAudioHub\log.txt)" />
+                            <Button Content="QUIT APPLICATION"
+                                    Click="QuitApp_Click"
+                                    Style="{StaticResource NothingMiniButtonStyle}"
+                                    Margin="4,0,0,0" />
+                        </UniformGrid>
                     </StackPanel>
                 </Border>
             </Border>

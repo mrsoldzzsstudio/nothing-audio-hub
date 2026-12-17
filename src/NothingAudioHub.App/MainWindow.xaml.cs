@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Threading;
 using NothingAudioHub.App.ViewModels;
 
 namespace NothingAudioHub.App;
@@ -16,6 +17,7 @@ public partial class MainWindow : Window
         DataContext = _viewModel;
 
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        IsVisibleChanged += OnWindowIsVisibleChanged;
         KeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape)
@@ -26,6 +28,21 @@ public partial class MainWindow : Window
                     Hide();
             }
         };
+    }
+
+    private void OnWindowIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is bool visible && !visible)
+        {
+            // Defer until WPF completes hiding/unrendering the visual tree, then trim working set for tray idle
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+            {
+                if (!IsVisible)
+                {
+                    _viewModel.TrimMemoryForTray("minimized to tray");
+                }
+            });
+        }
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

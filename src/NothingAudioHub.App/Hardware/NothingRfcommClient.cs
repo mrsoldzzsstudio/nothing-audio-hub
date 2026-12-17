@@ -1,13 +1,16 @@
 using System.Runtime.InteropServices;
+using NothingAudioHub.Core.Diagnostics;
 using NothingAudioHub.Core.Models;
 using NothingAudioHub.Core.Protocol;
 
 namespace NothingAudioHub.App.Hardware;
 
 /// <summary>
-/// Native Windows Winsock AF_BTH RFCOMM transport for Nothing Headphone (1) and Nothing Ear (3).
+/// Native Windows Winsock AF_BTH RFCOMM transport for Nothing Headphone (1), Nothing Ear (3),
+/// and Nothing Headphone (1) Pro (primary Beta transport).
 /// Resolves the Nothing SPP service UUID (aeac4a03-dff5-498f-843a-34487cf133eb) automatically
 /// via Winsock SDP, falling back to RFCOMM channel 15 when SDP lookup is unavailable.
+/// Verifies at least one valid protocol reply from the device before reporting connected.
 /// </summary>
 public sealed class NothingRfcommClient : INothingTransport
 {
@@ -17,8 +20,10 @@ public sealed class NothingRfcommClient : INothingTransport
     private const int SOL_SOCKET = 0xFFFF;
     private const int SO_RCVTIMEO = 0x1006;
     private const int SO_SNDTIMEO = 0x1005;
+    private const int HandshakeReplyTimeoutMs = 2500;
     private static readonly IntPtr INVALID_SOCKET = new(-1);
 
+    private readonly DiagnosticLogger? _logger;
     private readonly SemaphoreSlim _txLock = new(1, 1);
     private readonly NothingFrameStreamParser _parser = new();
 
@@ -27,6 +32,7 @@ public sealed class NothingRfcommClient : INothingTransport
     private byte _opCounter = 0x01;
     private CancellationTokenSource? _rxCts;
     private Task? _rxTask;
+    private TaskCompletionSource<bool>? _firstReplyTcs;
     private LiveDeviceState _state = new();
 
     public ConnectionTransport TransportType => ConnectionTransport.BluetoothRfcomm;
@@ -34,6 +40,11 @@ public sealed class NothingRfcommClient : INothingTransport
 
     public event EventHandler<LiveDeviceState>? StateUpdated;
     public event EventHandler<string>? DiagnosticLog;
+
+    public NothingRfcommClient(DiagnosticLogger? logger = null)
+    {
+        _logger = logger;
+    }
 
     public async Task<bool> ConnectAsync(DiscoveredNothingDevice device, CancellationToken ct = default)
     {
@@ -43,6 +54,7 @@ public sealed class NothingRfcommClient : INothingTransport
         {
             ModelId = device.ModelId,
             DeviceAddress = device.Address,
+            FirmwareVersion = "—",
             Transport = device.IsUsbCAudioActive && device.ModelId == DeviceModelId.Headphone1
                 ? ConnectionTransport.UsbCDspOnly
                 : ConnectionTransport.Preview,
@@ -52,65 +64,130 @@ public sealed class NothingRfcommClient : INothingTransport
 
         if (!OperatingSystem.IsWindows() || device.BluetoothAddressRaw == 0)
         {
+            Log($"RFCOMM skipped for \"{device.Name}\" (windows={OperatingSystem.IsWindows()}, hasBtAddress={device.BluetoothAddressRaw != 0}).");
             RaiseState();
             return false;
         }
 
-        return await Task.Run(() =>
+        var openResult = await Task.Run(() =>
         {
-            if (!EnsureWsaInitialized())
+            int wsaRc = EnsureWsaInitialized();
+            if (wsaRc != 0)
             {
-                Log("Winsock WSAStartup failed.");
-                RaiseState();
-                return false;
+                _logger?.LogError("RFCOMM", wsaRc, $"Winsock WSAStartup failed for \"{device.Name}\".");
+                return (Socket: INVALID_SOCKET, LastError: wsaRc, Mode: string.Empty);
             }
 
             // Attempt 1: Let Windows resolve Nothing SPP service UUID via SDP (port = 0)
-            int lastError = TryOpenRfcommSocket(device.BluetoothAddressRaw, NothingProtocol.NothingSppServiceUuid, 0, out var sock);
+            Log($"RFCOMM attempt 1 (SDP UUID {NothingProtocol.NothingSppServiceUuid}) for \"{device.Name}\".");
+            int sdpErr = TryOpenRfcommSocket(device.BluetoothAddressRaw, NothingProtocol.NothingSppServiceUuid, 0, out var sock);
+            if (sock != INVALID_SOCKET)
+            {
+                return (Socket: sock, LastError: 0, Mode: "SDP UUID");
+            }
+
+            _logger?.LogError("RFCOMM", sdpErr, $"SDP connect failed for \"{device.Name}\" (WSA {sdpErr}); attempting channel {NothingProtocol.FallbackRfcommChannel} fallback.");
 
             // Attempt 2: Fallback to RFCOMM channel 15 directly if SDP record was cached/suppressed
-            if (sock == INVALID_SOCKET)
+            int chErr = TryOpenRfcommSocket(device.BluetoothAddressRaw, Guid.Empty, (uint)NothingProtocol.FallbackRfcommChannel, out sock);
+            if (sock != INVALID_SOCKET)
             {
-                lastError = TryOpenRfcommSocket(device.BluetoothAddressRaw, Guid.Empty, (uint)NothingProtocol.FallbackRfcommChannel, out sock);
+                return (Socket: sock, LastError: 0, Mode: $"channel {NothingProtocol.FallbackRfcommChannel}");
             }
 
-            if (sock == INVALID_SOCKET)
-            {
-                bool looksBusy = lastError is 10013 or 10048 or 10060 or 10061 or 10064;
-                _state.IsHardwareConnected = false;
-                _state.ControlChannelBusy = looksBusy && !device.IsUsbCAudioActive;
-                _state.Transport = device.IsUsbCAudioActive && device.ModelId == DeviceModelId.Headphone1
-                    ? ConnectionTransport.UsbCDspOnly
-                    : ConnectionTransport.Preview;
-
-                Log($"RFCOMM connect to {device.Name} ({device.Address}) failed (WSA {lastError}).");
-                RaiseState();
-                return false;
-            }
-
-            _socket = sock;
-            _state.IsHardwareConnected = true;
-            _state.ControlChannelBusy = false;
-            _state.Transport = ConnectionTransport.BluetoothRfcomm;
-            _parser.Reset();
-
-            _rxCts = new CancellationTokenSource();
-            _rxTask = Task.Run(() => ReadLoopAsync(_rxCts.Token));
-
-            // Immediately query Windows Bluetooth PnP battery so over-ear headsets show % right away
-            ApplyWindowsPnpBatteryFallbackIfMissing();
-
-            RaiseState();
-            Log($"Connected RFCOMM control channel to {device.Name} ({device.Address}).");
-            return true;
+            _logger?.LogError("RFCOMM", chErr, $"RFCOMM channel {NothingProtocol.FallbackRfcommChannel} fallback failed for \"{device.Name}\" (WSA {chErr}).");
+            return (Socket: INVALID_SOCKET, LastError: chErr, Mode: string.Empty);
         }, ct).ConfigureAwait(false);
+
+        if (openResult.Socket == INVALID_SOCKET)
+        {
+            _state.IsHardwareConnected = false;
+            _state.ControlChannelBusy = ConnectionGuard.IsRealBusyControlChannel(
+                device.IsConnected,
+                device.IsUsbCAudioActive,
+                openResult.LastError,
+                isBleTransport: false);
+            _state.Transport = device.IsUsbCAudioActive && device.ModelId == DeviceModelId.Headphone1
+                ? ConnectionTransport.UsbCDspOnly
+                : ConnectionTransport.Preview;
+
+            Log($"RFCOMM connect to \"{device.Name}\" failed (WSA {openResult.LastError}).");
+            RaiseState();
+            return false;
+        }
+
+        // Socket opened — do NOT mark connected until the device actually answers at least one request!
+        _socket = openResult.Socket;
+        _parser.Reset();
+        _firstReplyTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _rxCts = new CancellationTokenSource();
+        _rxTask = Task.Run(() => ReadLoopAsync(_rxCts.Token));
+
+        Log($"RFCOMM socket opened to \"{device.Name}\" via {openResult.Mode}; verifying device handshake reply...");
+
+        var probeFrames = NothingProtocol.BuildHandshakeProbeFrames(device.ModelId, NextOp);
+        bool anyProbeSent = false;
+        foreach (var probe in probeFrames)
+        {
+            if (_firstReplyTcs.Task.IsCompleted)
+                break;
+
+            if (await SendFrameAsync(probe, ct).ConfigureAwait(false))
+                anyProbeSent = true;
+
+            try
+            {
+                await Task.Delay(60, ct).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+        }
+
+        bool deviceReplied = false;
+        if (anyProbeSent)
+        {
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            var delayTask = Task.Delay(HandshakeReplyTimeoutMs, timeoutCts.Token);
+            var completed = await Task.WhenAny(_firstReplyTcs.Task, delayTask).ConfigureAwait(false);
+            timeoutCts.Cancel();
+            if (completed == _firstReplyTcs.Task && _firstReplyTcs.Task.IsCompletedSuccessfully)
+            {
+                deviceReplied = _firstReplyTcs.Task.Result;
+            }
+        }
+
+        if (!deviceReplied)
+        {
+            _logger?.LogError("RFCOMM", null, $"RFCOMM socket opened via {openResult.Mode} for \"{device.Name}\", but device answered zero requests within {HandshakeReplyTimeoutMs} ms; closing channel.");
+            await DisconnectAsync().ConfigureAwait(false);
+            _state.IsHardwareConnected = false;
+            _state.Transport = device.IsUsbCAudioActive && device.ModelId == DeviceModelId.Headphone1
+                ? ConnectionTransport.UsbCDspOnly
+                : ConnectionTransport.Preview;
+            RaiseState();
+            return false;
+        }
+
+        _state.IsHardwareConnected = true;
+        _state.ControlChannelBusy = false;
+        _state.Transport = ConnectionTransport.BluetoothRfcomm;
+
+        // Immediately query Windows Bluetooth PnP battery so over-ear headsets show % right away if 0x4007 hasn't arrived yet
+        ApplyWindowsPnpBatteryFallbackIfMissing();
+
+        RaiseState();
+        Log($"Connected and verified RFCOMM control channel ({openResult.Mode}) for \"{device.Name}\".");
+        return true;
     }
 
     public async Task RefreshTelemetryAsync(CancellationToken ct = default)
     {
         if (!IsConnected) return;
 
-        // Query battery (0xC007) immediately first, followed by firmware, ANC, latency, wear-detect, and EQ slot
+        // Query battery (0xC007) immediately first, followed by firmware, ANC, latency, wear-detect, EQ slot,
+        // and (for Headphone (1) Pro) the physical Flat EQ switch state (0xC060).
         await SendFrameAsync(NothingProtocol.BuildReadBatteryFrame(NextOp()), ct).ConfigureAwait(false);
         await Task.Delay(75, ct).ConfigureAwait(false);
         await SendFrameAsync(NothingProtocol.BuildReadFirmwareFrame(NextOp()), ct).ConfigureAwait(false);
@@ -122,6 +199,12 @@ public sealed class NothingRfcommClient : INothingTransport
         await SendFrameAsync(NothingProtocol.BuildReadInEarFrame(NextOp()), ct).ConfigureAwait(false);
         await Task.Delay(75, ct).ConfigureAwait(false);
         await SendFrameAsync(NothingProtocol.BuildReadEqSlotFrame(NextOp()), ct).ConfigureAwait(false);
+
+        if (_state.ModelId == DeviceModelId.Headphone1Pro)
+        {
+            await Task.Delay(75, ct).ConfigureAwait(false);
+            await SendFrameAsync(NothingProtocol.BuildReadFlatEqSwitchFrame(NextOp()), ct).ConfigureAwait(false);
+        }
 
         // If RFCOMM 0x4007 battery reply hasn't populated yet, retry 0xC007 once and query Windows PnP battery fallback
         if (!_state.Battery.HeadlinePercent.HasValue)
@@ -148,22 +231,11 @@ public sealed class NothingRfcommClient : INothingTransport
         if (!pnpPct.HasValue)
             return false;
 
-        if (_state.ModelId == DeviceModelId.Ear3)
+        _state.Battery = new BatteryStatus
         {
-            _state.Battery = new BatteryStatus
-            {
-                SinglePercent = pnpPct.Value,
-                HasSeparateBuds = false
-            };
-        }
-        else
-        {
-            _state.Battery = new BatteryStatus
-            {
-                SinglePercent = pnpPct.Value,
-                HasSeparateBuds = false
-            };
-        }
+            SinglePercent = pnpPct.Value,
+            HasSeparateBuds = false
+        };
 
         Log($"Battery populated via Windows Bluetooth PnP fallback: {pnpPct.Value}%.");
         return true;
@@ -172,6 +244,12 @@ public sealed class NothingRfcommClient : INothingTransport
     public async Task<bool> SetNoiseControlAsync(NoiseControlMode mode, AncLevel level, CancellationToken ct = default)
     {
         if (!IsConnected) return false;
+        if (ConnectionGuard.IsControlLockedByFlatEqSwitch(_state, mode))
+        {
+            Log("Blocked Transparency request over RFCOMM: Headphone (1) Pro physical Flat EQ switch is active.");
+            return false;
+        }
+
         bool sent = await SendFrameAsync(NothingProtocol.BuildSetAncFrame(mode, level, NextOp()), ct).ConfigureAwait(false);
         if (sent)
         {
@@ -208,7 +286,9 @@ public sealed class NothingRfcommClient : INothingTransport
 
     public async Task<bool> SetOnboardEqSlotAsync(OnboardEqSlot slot, CancellationToken ct = default)
     {
-        if (!IsConnected) return false;
+        if (!IsConnected || _state.PhysicalFlatEqSwitchLocked)
+            return false;
+
         bool sent = await SendFrameAsync(NothingProtocol.BuildSetEqSlotFrame(slot, NextOp()), ct).ConfigureAwait(false);
         if (sent)
         {
@@ -220,6 +300,8 @@ public sealed class NothingRfcommClient : INothingTransport
 
     public async Task DisconnectAsync()
     {
+        _firstReplyTcs?.TrySetResult(false);
+
         if (_rxCts is not null)
         {
             try { _rxCts.Cancel(); } catch { }
@@ -235,6 +317,7 @@ public sealed class NothingRfcommClient : INothingTransport
 
         _rxCts?.Dispose();
         _rxCts = null;
+        _firstReplyTcs = null;
         _state.IsHardwareConnected = false;
     }
 
@@ -259,12 +342,16 @@ public sealed class NothingRfcommClient : INothingTransport
             if (sent == frame.Length) return true;
 
             int err = WSAGetLastError();
-            Log($"RFCOMM send failed (WSA {err}).");
+            _logger?.LogError("RFCOMM", err, $"RFCOMM send failed (WSA {err}).");
             if (err is 10053 or 10054 or 10057)
             {
+                _firstReplyTcs?.TrySetResult(false);
                 CloseSocket();
-                _state.IsHardwareConnected = false;
-                RaiseState();
+                if (_state.IsHardwareConnected)
+                {
+                    _state.IsHardwareConnected = false;
+                    RaiseState();
+                }
             }
             return false;
         }
@@ -282,21 +369,32 @@ public sealed class NothingRfcommClient : INothingTransport
             int received = recv(_socket, buffer, buffer.Length, 0);
             if (received > 0)
             {
-                var frames = _parser.Feed(buffer.AsSpan(0, received));
-                foreach (var frame in frames)
+                var slice = buffer.AsSpan(0, received);
+                var frames = _parser.Feed(slice);
+                if (frames.Count == 0)
                 {
-                    ApplyIncomingFrame(frame);
+                    // Log raw unframed/partial bytes (capped to 128 bytes) to aid diagnosing unexpected firmware formats
+                    _logger?.LogRawReplyFrame("RFCOMM-RAW", slice[..Math.Min(slice.Length, 128)], "unframed or partial chunk");
+                }
+                else
+                {
+                    foreach (var frame in frames)
+                    {
+                        ApplyIncomingFrame(frame);
+                    }
                 }
             }
             else if (received == 0)
             {
                 Log("RFCOMM remote peer closed connection.");
+                _firstReplyTcs?.TrySetResult(false);
+                bool wasConnected = _state.IsHardwareConnected;
                 _state.IsHardwareConnected = false;
                 _state.Transport = _state.UsbCAudioActive && _state.ModelId == DeviceModelId.Headphone1
                     ? ConnectionTransport.UsbCDspOnly
                     : ConnectionTransport.Preview;
                 CloseSocket();
-                RaiseState();
+                if (wasConnected) RaiseState();
                 break;
             }
             else
@@ -304,16 +402,19 @@ public sealed class NothingRfcommClient : INothingTransport
                 int err = WSAGetLastError();
                 if (err == 10060) // WSAETIMEDOUT — normal receive poll timeout
                 {
-                    await Task.Delay(25, ct).ConfigureAwait(false);
+                    try { await Task.Delay(25, ct).ConfigureAwait(false); }
+                    catch (OperationCanceledException) { break; }
                     continue;
                 }
 
                 if (!ct.IsCancellationRequested)
                 {
-                    Log($"RFCOMM receive terminated (WSA {err}).");
+                    _logger?.LogError("RFCOMM", err, $"RFCOMM receive terminated (WSA {err}).");
+                    _firstReplyTcs?.TrySetResult(false);
+                    bool wasConnected = _state.IsHardwareConnected;
                     _state.IsHardwareConnected = false;
                     CloseSocket();
-                    RaiseState();
+                    if (wasConnected) RaiseState();
                 }
                 break;
             }
@@ -322,42 +423,14 @@ public sealed class NothingRfcommClient : INothingTransport
 
     private void ApplyIncomingFrame(NothingFrame frame)
     {
-        bool changed = false;
+        bool changed = NothingProtocol.ApplyFrameToState(_state, frame, out string? summary);
+        byte[] rawToLog = frame.RawBytes ?? NothingProtocol.EncodeFrame(frame.CommandId, frame.Payload, frame.OperationId, frame.IsPushNotification);
+        _logger?.LogRawReplyFrame("RFCOMM", rawToLog, $"cmd=0x{frame.CommandId:X4} op=0x{frame.OperationId:X2} {summary}");
 
-        if (NothingProtocol.ParseBatteryResponse(frame, _state.ModelId == DeviceModelId.Ear3, out var battery))
-        {
-            _state.Battery = battery;
-            changed = true;
-        }
-        else if (NothingProtocol.TryParseFirmware(frame, out var fw))
-        {
-            _state.FirmwareVersion = fw;
-            changed = true;
-        }
-        else if (NothingProtocol.TryParseAnc(frame, out var mode, out var level))
-        {
-            _state.NoiseControl = mode;
-            if (mode == NoiseControlMode.Anc)
-                _state.AncStrength = level;
-            changed = true;
-        }
-        else if (NothingProtocol.TryParseLowLatency(frame, out var ll))
-        {
-            _state.LowLatencyEnabled = ll;
-            changed = true;
-        }
-        else if (NothingProtocol.TryParseInEar(frame, out var inEar))
-        {
-            _state.InEarDetectionEnabled = inEar;
-            changed = true;
-        }
-        else if (NothingProtocol.TryParseEqSlot(frame, out var eqSlot))
-        {
-            _state.OnboardEq = eqSlot;
-            changed = true;
-        }
+        // Any valid decoded protocol frame from the device proves the channel is genuinely responsive
+        _firstReplyTcs?.TrySetResult(true);
 
-        if (changed)
+        if (changed && _state.IsHardwareConnected)
             RaiseState();
     }
 
@@ -391,13 +464,13 @@ public sealed class NothingRfcommClient : INothingTransport
         return 0;
     }
 
-    private bool EnsureWsaInitialized()
+    private int EnsureWsaInitialized()
     {
-        if (_wsaStarted) return true;
+        if (_wsaStarted) return 0;
         var data = new WSADATA();
         int rc = WSAStartup(0x0202, out data);
         _wsaStarted = rc == 0;
-        return _wsaStarted;
+        return rc;
     }
 
     private void CloseSocket()

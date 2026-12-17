@@ -110,7 +110,7 @@
       "formFactor": "Over-Ear",
       "driverSpec": "3-Driver: 40mm Bass (20Hz-10kHz) + PEN (5-15kHz) + xMEMS (10-40kHz)",
       "bluetoothVersion": "6.1",
-      "controlChannel": "BLE",
+      "controlChannel": "RFCOMM / BLE (Beta)",
       "wiredSupport": "USB-C (24-bit/192kHz) & 3.5mm Analog",
       "batteryRating": "30h ANC On / 68h Off",
       "hasPhysicalFlatEqSwitch": true,

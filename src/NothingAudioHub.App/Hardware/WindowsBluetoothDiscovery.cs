@@ -10,14 +10,24 @@ namespace NothingAudioHub.App.Hardware;
 /// </summary>
 public static class WindowsBluetoothDiscovery
 {
-    public static IReadOnlyList<DiscoveredNothingDevice> EnumerateSupportedDevices()
+    public static IReadOnlyList<DiscoveredNothingDevice> EnumerateSupportedDevices() =>
+        EnumerateDevicesWithDiagnostics().SupportedDevices;
+
+    /// <summary>
+    /// Enumerates paired Bluetooth devices and USB-C audio endpoints, returning both
+    /// the full list of detected Bluetooth device names (for MAC-free diagnostic logging)
+    /// and the matched flagship Nothing models.
+    /// </summary>
+    public static BluetoothDiscoverySnapshot EnumerateDevicesWithDiagnostics()
     {
+        var allBluetoothNames = new List<string>();
         var results = new List<DiscoveredNothingDevice>();
         var usbAudioModels = DetectUsbAudioModels();
+        int? discoveryError = null;
 
         if (OperatingSystem.IsWindows())
         {
-            TryEnumerateBluetoothDevices(results, usbAudioModels);
+            discoveryError = TryEnumerateBluetoothDevices(allBluetoothNames, results, usbAudioModels);
         }
 
         // If a supported model is plugged in via USB-C audio without an active BT pairing entry, expose it too.
@@ -44,10 +54,13 @@ public static class WindowsBluetoothDiscovery
             }
         }
 
-        return results;
+        return new BluetoothDiscoverySnapshot(allBluetoothNames, results, discoveryError);
     }
 
-    private static void TryEnumerateBluetoothDevices(List<DiscoveredNothingDevice> results, HashSet<DeviceModelId> usbAudioModels)
+    private static int? TryEnumerateBluetoothDevices(
+        List<string> allBluetoothNames,
+        List<DiscoveredNothingDevice> results,
+        HashSet<DeviceModelId> usbAudioModels)
     {
         try
         {
@@ -70,19 +83,26 @@ public static class WindowsBluetoothDiscovery
 
             IntPtr findHandle = BluetoothFindFirstDevice(ref searchParams, ref deviceInfo);
             if (findHandle == IntPtr.Zero)
-                return;
+            {
+                return Marshal.GetLastWin32Error();
+            }
 
             try
             {
                 do
                 {
-                    var matchedModel = ConnectionGuard.MatchSupportedModel(deviceInfo.szName);
+                    string safeName = string.IsNullOrWhiteSpace(deviceInfo.szName)
+                        ? "<unnamed>"
+                        : deviceInfo.szName.Trim();
+                    allBluetoothNames.Add(safeName);
+
+                    var matchedModel = ConnectionGuard.MatchSupportedModel(safeName);
                     if (matchedModel.HasValue)
                     {
                         var modelId = matchedModel.Value;
                         results.Add(new DiscoveredNothingDevice(
                             ModelId: modelId,
-                            Name: deviceInfo.szName,
+                            Name: safeName,
                             Address: FormatBluetoothAddress(deviceInfo.Address),
                             BluetoothAddressRaw: deviceInfo.Address,
                             IsConnected: deviceInfo.fConnected,
@@ -101,10 +121,12 @@ public static class WindowsBluetoothDiscovery
             {
                 BluetoothFindDeviceClose(findHandle);
             }
+
+            return null;
         }
-        catch
+        catch (Exception ex)
         {
-            // No Bluetooth radio present or access restricted; gracefully fall back to Preview / USB-C DSP mode.
+            return ex.HResult;
         }
     }
 

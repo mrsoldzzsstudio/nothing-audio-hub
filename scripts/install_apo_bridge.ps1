@@ -33,7 +33,7 @@ function Test-IsAdmin {
     return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
-Write-Host "NOTHING AUDIO HUB v1.1 — Equalizer APO Bridge Utility (MRSOLDZ.STUDIO)" -ForegroundColor White
+Write-Host "NOTHING AUDIO HUB v1.1.3 — Equalizer APO Bridge Utility (MRSOLDZ.STUDIO)" -ForegroundColor White
 
 if (-not (Test-Path $ApoConfigDir) -or -not (Test-Path $MainConfig)) {
     Write-Error "Equalizer APO config directory not found at '$ApoConfigDir'. Install Equalizer APO first (https://sourceforge.net/projects/equalizerapo/)."

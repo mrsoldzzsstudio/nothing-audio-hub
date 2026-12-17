@@ -78,14 +78,14 @@ public sealed class BatteryStatus
     public string FormatHeadline()
     {
         var pct = HeadlinePercent;
-        return pct.HasValue ? $"{pct.Value}%" : "--%";
+        return pct.HasValue ? $"{pct.Value}%" : "—";
     }
 
     public string FormatDetail()
     {
         if (!HasSeparateBuds)
         {
-            if (!SinglePercent.HasValue) return "BATTERY N/A";
+            if (!SinglePercent.HasValue) return "—";
             return IsCharging ? $"{SinglePercent.Value}% CHG" : $"{SinglePercent.Value}%";
         }
 
@@ -93,7 +93,7 @@ public sealed class BatteryStatus
         if (LeftPercent.HasValue) parts.Add($"L {LeftPercent.Value}%");
         if (RightPercent.HasValue) parts.Add($"R {RightPercent.Value}%");
         if (CasePercent.HasValue) parts.Add($"CASE {CasePercent.Value}%");
-        return parts.Count > 0 ? string.Join(" · ", parts) : "BUDS STANDBY";
+        return parts.Count > 0 ? string.Join(" · ", parts) : "—";
     }
 }
 
@@ -103,7 +103,7 @@ public sealed class LiveDeviceState
     public ConnectionTransport Transport { get; set; } = ConnectionTransport.Preview;
     public bool IsHardwareConnected { get; set; }
     public string DeviceAddress { get; set; } = string.Empty;
-    public string FirmwareVersion { get; set; } = "PREVIEW";
+    public string FirmwareVersion { get; set; } = "—";
     public string SerialNumber { get; set; } = string.Empty;
     public BatteryStatus Battery { get; set; } = new();
     public NoiseControlMode NoiseControl { get; set; } = NoiseControlMode.Anc;

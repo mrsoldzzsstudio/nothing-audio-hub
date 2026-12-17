@@ -19,7 +19,7 @@ public sealed class AcousticPresetsTests
     {
         Assert.Equal("1.1", _db.SchemaVersion);
         Assert.Equal(3, _db.Devices.Count);
-        Assert.Contains(_db.Devices, d => d.Id == "headphone-1-pro" && d.ControlChannel == "BLE" && d.HasPhysicalFlatEqSwitch);
+        Assert.Contains(_db.Devices, d => d.Id == "headphone-1-pro" && d.ControlChannel == "RFCOMM / BLE (Beta)" && d.HasPhysicalFlatEqSwitch);
         Assert.Contains(_db.Devices, d => d.Id == "headphone-1" && d.ControlChannel == "RFCOMM" && d.UsbCDisablesBluetoothControl);
         Assert.Contains(_db.Devices, d => d.Id == "ear-3" && d.ControlChannel == "RFCOMM" && d.HasCaseBattery);
         Assert.Contains("MRSOLDZ.STUDIO", _db.Disclaimer);

@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using NothingAudioHub.App.Hardware;
+using NothingAudioHub.Core.Diagnostics;
 using NothingAudioHub.Core.Dsp;
 using NothingAudioHub.Core.Models;
 using NothingAudioHub.Core.Protocol;
@@ -49,6 +50,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     public const string InstagramUrl = "https://instagram.com/mrsoldz.studio";
     public const string PinterestUrl = "https://www.pinterest.com/mrsoldzstudio/";
 
+    private readonly DiagnosticLogger _logger;
     private readonly AcousticProfileRepository _repository;
     private readonly EqualizerApoBridge _apoBridge;
     private readonly HardwareSessionManager _hardware;
@@ -87,9 +89,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     public MainViewModel()
     {
         _dispatcher = Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
+        _logger = new DiagnosticLogger();
+        _logger.EnsureLogFileExists("NOTHING AUDIO HUB v1.1.3");
+        _logger.LogInfo("APP", "Starting NOTHING AUDIO HUB v1.1.3.");
+
         _repository = new AcousticProfileRepository();
         _apoBridge = new EqualizerApoBridge();
-        _hardware = new HardwareSessionManager();
+        _hardware = new HardwareSessionManager(_logger);
 
         _database = _repository.LoadDatabase();
         _activeDevice = _database.Devices.First(d => d.ModelId == DeviceModelId.Headphone1Pro);
@@ -143,6 +149,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     public ICommand UninstallApoBridgeCommand { get; private set; } = null!;
     public ICommand OpenExternalUrlCommand { get; private set; } = null!;
     public ICommand OpenEqualizerApoDownloadCommand { get; private set; } = null!;
+    public ICommand OpenDiagnosticLogCommand { get; private set; } = null!;
     public ICommand DismissToastCommand { get; private set; } = null!;
 
     private void InitializeCommands()
@@ -172,6 +179,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
 
         SetNoiseControlCommand = new RelayCommand(async param =>
         {
+            if (!_deviceState.IsHardwareConnected)
+                return;
+
             if (param is string modeStr && Enum.TryParse<NoiseControlMode>(modeStr, ignoreCase: true, out var mode))
             {
                 if (ConnectionGuard.IsControlLockedByFlatEqSwitch(_deviceState, mode))
@@ -185,6 +195,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
 
         SetAncLevelCommand = new RelayCommand(async param =>
         {
+            if (!_deviceState.IsHardwareConnected)
+                return;
+
             if (param is string lvlStr && Enum.TryParse<AncLevel>(lvlStr, ignoreCase: true, out var lvl))
             {
                 await _hardware.SetNoiseControlAsync(NoiseControlMode.Anc, lvl);
@@ -193,11 +206,17 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
 
         ToggleLowLatencyCommand = new RelayCommand(async () =>
         {
+            if (!_deviceState.IsHardwareConnected)
+                return;
+
             await _hardware.SetLowLatencyAsync(!_deviceState.LowLatencyEnabled);
         });
 
         ToggleInEarCommand = new RelayCommand(async () =>
         {
+            if (!_deviceState.IsHardwareConnected)
+                return;
+
             await _hardware.SetInEarDetectionAsync(!_deviceState.InEarDetectionEnabled);
         });
 
@@ -286,13 +305,19 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
             DismissToast();
         });
 
+        OpenDiagnosticLogCommand = new RelayCommand(OpenDiagnosticLog);
+
         DismissToastCommand = new RelayCommand(DismissToast);
     }
 
     public async Task StartInitialDiscoveryAsync()
     {
-        var discovered = WindowsBluetoothDiscovery.EnumerateSupportedDevices();
-        var connected = discovered.FirstOrDefault(d => d.IsConnected) ?? discovered.FirstOrDefault();
+        var snapshot = _hardware.DiscoverDevices();
+        var connected = snapshot.SupportedDevices
+            .OrderByDescending(d => d.IsConnected)
+            .ThenByDescending(d => d.BluetoothAddressRaw != 0)
+            .FirstOrDefault();
+
         if (connected is not null)
         {
             var dev = _database.Devices.FirstOrDefault(d => d.ModelId == connected.ModelId);
@@ -306,9 +331,17 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
         await _hardware.SelectModelAndProbeAsync(_activeDevice.ModelId);
     }
 
+    public void TrimMemoryForTray(string reason = "minimized to tray")
+    {
+        WorkingSetTrimmer.TrimWorkingSet(_logger, reason);
+    }
+
     // ---- Bound Properties ----
 
     public DeviceProfile ActiveDevice => _activeDevice;
+    public string ActiveDeviceDisplayName => IsHeadphone1ProSelected
+        ? $"{_activeDevice.Name} (Beta)"
+        : _activeDevice.Name;
     public string DisclaimerText => _database.Disclaimer;
     public string MeasurementSource => _database.MeasurementSource;
 
@@ -318,27 +351,49 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
 
     public string ConnectionPillText => ConnectionGuard.FormatTransportPill(_deviceState);
     public bool IsLiveHardwareConnected => _deviceState.IsHardwareConnected;
-    public string BatteryHeadline => _deviceState.Battery.FormatHeadline();
-    public string BatteryDetail => _deviceState.Battery.FormatDetail();
-    public string FirmwareLabel => _deviceState.FirmwareVersion;
+    public bool IsPreviewMode => !_deviceState.IsHardwareConnected && _deviceState.Transport == ConnectionTransport.Preview;
+    public string BatteryHeadline => IsPreviewMode ? "—" : _deviceState.Battery.FormatHeadline();
+    public string BatteryDetail => IsPreviewMode ? "—" : _deviceState.Battery.FormatDetail();
+    public string FirmwareLabel => IsPreviewMode
+        ? "—"
+        : (string.IsNullOrWhiteSpace(_deviceState.FirmwareVersion) ? "—" : _deviceState.FirmwareVersion);
+
+    public string BatteryTooltipText
+    {
+        get
+        {
+            if (IsPreviewMode)
+                return $"Firmware: {FirmwareLabel}";
+
+            string detail = BatteryDetail;
+            return detail != "—" && detail != BatteryHeadline
+                ? $"Battery: {detail} · Firmware: {FirmwareLabel}"
+                : $"Firmware: {FirmwareLabel}";
+        }
+    }
 
     public DeviceConnectionNotice ConnectionNotice => ConnectionGuard.EvaluateNotice(_deviceState);
     public bool HasConnectionNotice => ConnectionNotice.IsVisible;
     public bool IsWarningNotice => ConnectionNotice.Severity == NoticeSeverity.Warning;
-    public bool IsFlatEqSwitchLocked => _deviceState.PhysicalFlatEqSwitchLocked;
+    public bool IsFlatEqSwitchLocked => _deviceState.IsHardwareConnected && _deviceState.PhysicalFlatEqSwitchLocked;
 
-    public bool IsAncActive => _deviceState.NoiseControl == NoiseControlMode.Anc;
-    public bool IsTransparencyActive => _deviceState.NoiseControl == NoiseControlMode.Transparency;
-    public bool IsNoiseControlOff => _deviceState.NoiseControl == NoiseControlMode.Off;
-    public bool CanSelectTransparency => !ConnectionGuard.IsControlLockedByFlatEqSwitch(_deviceState, NoiseControlMode.Transparency);
+    public bool IsAncActive => _deviceState.IsHardwareConnected && _deviceState.NoiseControl == NoiseControlMode.Anc;
+    public bool IsTransparencyActive => _deviceState.IsHardwareConnected && _deviceState.NoiseControl == NoiseControlMode.Transparency;
+    public bool IsNoiseControlOff => _deviceState.IsHardwareConnected && _deviceState.NoiseControl == NoiseControlMode.Off;
+    public bool CanSelectTransparency => _deviceState.IsHardwareConnected
+        && !ConnectionGuard.IsControlLockedByFlatEqSwitch(_deviceState, NoiseControlMode.Transparency);
 
-    public bool IsAncHigh => _deviceState.AncStrength == AncLevel.High;
-    public bool IsAncMid => _deviceState.AncStrength == AncLevel.Mid;
-    public bool IsAncLow => _deviceState.AncStrength == AncLevel.Low;
-    public bool IsAncAdaptive => _deviceState.AncStrength == AncLevel.Adaptive;
+    public bool ShowAncLevelsRow => !_deviceState.IsHardwareConnected || _deviceState.NoiseControl == NoiseControlMode.Anc;
 
-    public bool LowLatencyEnabled => _deviceState.LowLatencyEnabled;
-    public bool InEarDetectionEnabled => _deviceState.InEarDetectionEnabled;
+    public bool IsAncHigh => _deviceState.IsHardwareConnected && _deviceState.NoiseControl == NoiseControlMode.Anc && _deviceState.AncStrength == AncLevel.High;
+    public bool IsAncMid => _deviceState.IsHardwareConnected && _deviceState.NoiseControl == NoiseControlMode.Anc && _deviceState.AncStrength == AncLevel.Mid;
+    public bool IsAncLow => _deviceState.IsHardwareConnected && _deviceState.NoiseControl == NoiseControlMode.Anc && _deviceState.AncStrength == AncLevel.Low;
+    public bool IsAncAdaptive => _deviceState.IsHardwareConnected && _deviceState.NoiseControl == NoiseControlMode.Anc && _deviceState.AncStrength == AncLevel.Adaptive;
+
+    public bool LowLatencyEnabled => _deviceState.IsHardwareConnected && _deviceState.LowLatencyEnabled;
+    public bool InEarDetectionEnabled => _deviceState.IsHardwareConnected && _deviceState.InEarDetectionEnabled;
+
+    public EqPreset ActivePreset => _activePreset;
 
     public PresetCardItem? PrimaryPreset => Presets.Count > 0 ? Presets[0] : null;
     public IEnumerable<PresetCardItem> SecondaryPresets => Presets.Skip(1);
@@ -498,6 +553,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
         ApplyPreset(device.Presets[0]);
 
         OnPropertyChanged(nameof(ActiveDevice));
+        OnPropertyChanged(nameof(ActiveDeviceDisplayName));
         OnPropertyChanged(nameof(IsHeadphone1ProSelected));
         OnPropertyChanged(nameof(IsHeadphone1Selected));
         OnPropertyChanged(nameof(IsEar3Selected));
@@ -696,13 +752,28 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
         }
     }
 
+    private void OpenDiagnosticLog()
+    {
+        try
+        {
+            _logger.EnsureLogFileExists("NOTHING AUDIO HUB v1.1.3");
+            Process.Start(new ProcessStartInfo(_logger.LogFilePath) { UseShellExecute = true });
+        }
+        catch
+        {
+            ShowToast("Could not open diagnostic log file.");
+        }
+    }
+
     private void NotifyDeviceStateChanged()
     {
         OnPropertyChanged(nameof(ConnectionPillText));
         OnPropertyChanged(nameof(IsLiveHardwareConnected));
+        OnPropertyChanged(nameof(IsPreviewMode));
         OnPropertyChanged(nameof(BatteryHeadline));
         OnPropertyChanged(nameof(BatteryDetail));
         OnPropertyChanged(nameof(FirmwareLabel));
+        OnPropertyChanged(nameof(BatteryTooltipText));
         OnPropertyChanged(nameof(ConnectionNotice));
         OnPropertyChanged(nameof(HasConnectionNotice));
         OnPropertyChanged(nameof(IsWarningNotice));
@@ -711,6 +782,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
         OnPropertyChanged(nameof(IsTransparencyActive));
         OnPropertyChanged(nameof(IsNoiseControlOff));
         OnPropertyChanged(nameof(CanSelectTransparency));
+        OnPropertyChanged(nameof(ShowAncLevelsRow));
         OnPropertyChanged(nameof(IsAncHigh));
         OnPropertyChanged(nameof(IsAncMid));
         OnPropertyChanged(nameof(IsAncLow));

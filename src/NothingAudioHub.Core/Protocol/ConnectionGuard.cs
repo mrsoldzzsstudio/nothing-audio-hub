@@ -17,8 +17,35 @@ public static class ConnectionGuard
     public const string HintFlatEqSwitchLocked =
         "Physical Flat EQ switch active — Onboard EQ & Transparency locked on Headphone (1) Pro";
 
-    public const string HintPreviewMode =
-        "Offline Preview Mode — Inspect B&K 5128 curves & sync Equalizer APO without hardware attached";
+    public const string HintNotConnected =
+        "Headphone not connected";
+
+    public const string HintPreviewMode = HintNotConnected;
+
+    public const string HintPreviewModeProBeta =
+        "Headphone (1) Pro support is in beta.";
+
+    /// <summary>
+    /// Distinguishes a genuine busy Bluetooth control channel (e.g., mobile Nothing X holding
+    /// the single SPP/GATT control slot on an actively connected device) from a headphone that
+    /// is simply powered off, out of range, or not connected.
+    /// </summary>
+    public static bool IsRealBusyControlChannel(
+        bool isDeviceBluetoothConnected,
+        bool isUsbCAudioActive,
+        int errorCode,
+        bool isBleTransport = false)
+    {
+        if (!isDeviceBluetoothConnected || isUsbCAudioActive)
+            return false;
+
+        if (isBleTransport)
+            return errorCode is 5 or 32; // ERROR_ACCESS_DENIED / ERROR_SHARING_VIOLATION
+
+        // Only treat active refusal / in-use / access errors on a connected device as busy.
+        // WSAETIMEDOUT (10060) and WSAEHOSTDOWN (10064) indicate a disconnected/powered-off headphone.
+        return errorCode is 10013 or 10048 or 10061;
+    }
 
     /// <summary>
     /// Classifies a Bluetooth device display name into one of the 3 supported flagship Nothing models.
@@ -32,6 +59,7 @@ public static class ConnectionGuard
 
         // Check Headphone (1) Pro BEFORE Headphone (1) so prefix match does not collide!
         if (normalized.Contains("Headphone (1) Pro", StringComparison.OrdinalIgnoreCase)
+            || normalized.Contains("Headphone(1) Pro", StringComparison.OrdinalIgnoreCase)
             || normalized.Contains("Headphone 1 Pro", StringComparison.OrdinalIgnoreCase)
             || normalized.Contains("HP1 Pro", StringComparison.OrdinalIgnoreCase))
         {
@@ -39,12 +67,14 @@ public static class ConnectionGuard
         }
 
         if (normalized.Contains("Headphone (1)", StringComparison.OrdinalIgnoreCase)
+            || normalized.Contains("Headphone(1)", StringComparison.OrdinalIgnoreCase)
             || normalized.Contains("Headphone 1", StringComparison.OrdinalIgnoreCase))
         {
             return DeviceModelId.Headphone1;
         }
 
         if (normalized.Contains("Ear (3)", StringComparison.OrdinalIgnoreCase)
+            || normalized.Contains("Ear(3)", StringComparison.OrdinalIgnoreCase)
             || normalized.Contains("Ear 3", StringComparison.OrdinalIgnoreCase))
         {
             return DeviceModelId.Ear3;
@@ -88,11 +118,15 @@ public static class ConnectionGuard
 
         if (!state.IsHardwareConnected && state.Transport == ConnectionTransport.Preview)
         {
+            string message = state.ModelId == DeviceModelId.Headphone1Pro
+                ? HintPreviewModeProBeta
+                : HintNotConnected;
+
             return new DeviceConnectionNotice(
                 NoticeSeverity.Info,
                 "PREVIEW",
-                "PREVIEW MODE",
-                HintPreviewMode);
+                state.ModelId == DeviceModelId.Headphone1Pro ? "BETA" : "NOT CONNECTED",
+                message);
         }
 
         return DeviceConnectionNotice.Empty;
