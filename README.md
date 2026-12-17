@@ -14,6 +14,12 @@ A minimal, native Windows 10/11 desktop companion and lab-calibrated Parametric 
 
 ---
 
+## Support
+
+If this app is useful to you, you can support future updates: https://buymeacoffee.com/mrsoldzstudio
+
+---
+
 ## What's New in v1.1.2 / v1.1.3
 
 ### v1.1.3 (UI & Copy Polish)
