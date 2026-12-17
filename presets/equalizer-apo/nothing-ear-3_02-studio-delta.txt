@@ -1,5 +1,5 @@
 # =====================================================================
-# NOTHING AUDIO HUB v1.1 — Equalizer APO Parametric EQ Profile
+# NOTHING AUDIO HUB v1.1.4 — Equalizer APO Parametric EQ Profile
 # Author: MRSOLDZ.STUDIO (Independent Community Project)
 # Device: Nothing Ear (3) (In-Ear | 12mm Dynamic Driver)
 # Preset: 02 STUDIO DELTA

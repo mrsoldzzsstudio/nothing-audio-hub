@@ -79,7 +79,7 @@ public sealed class EqualizerApoBridge
 
         var sb = new StringBuilder();
         sb.AppendLine("# =====================================================================");
-        sb.AppendLine("# NOTHING AUDIO HUB v1.1 — Equalizer APO Parametric EQ Profile");
+        sb.AppendLine("# NOTHING AUDIO HUB v1.1.4 — Equalizer APO Parametric EQ Profile");
         sb.AppendLine("# Author: MRSOLDZ.STUDIO (Independent Community Project)");
         sb.AppendLine($"# Device: {device.Name} ({device.FormFactor} | {device.DriverSpec})");
         sb.AppendLine($"# Preset: {presetName}");
@@ -120,7 +120,7 @@ public sealed class EqualizerApoBridge
         double preampDb = BiquadCalculator.ComputeRequiredPreampDb(bands);
 
         var sb = new StringBuilder();
-        sb.AppendLine($"NOTHING AUDIO HUB v1.1 — Nothing X 8-Band Advanced EQ Spec");
+        sb.AppendLine($"NOTHING AUDIO HUB v1.1.4 — Nothing X 8-Band Advanced EQ Spec");
         sb.AppendLine($"Device : {device.Name}");
         sb.AppendLine($"Preset : {presetName}");
         if (!string.IsNullOrWhiteSpace(acousticDescription))

@@ -31,7 +31,7 @@ public sealed class HardwareSessionManager : IAsyncDisposable
     public HardwareSessionManager(DiagnosticLogger? logger = null)
     {
         var diagLogger = logger ?? new DiagnosticLogger();
-        diagLogger.EnsureLogFileExists("NOTHING AUDIO HUB v1.1.3");
+        diagLogger.EnsureLogFileExists("NOTHING AUDIO HUB v1.1.4");
 
         var rfcomm = new NothingRfcommClient(diagLogger);
         var ble = new NothingBleClient(diagLogger);

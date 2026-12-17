@@ -6,7 +6,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>NothingAudioHub.Core</AssemblyName>
     <RootNamespace>NothingAudioHub.Core</RootNamespace>
-    <Version>1.1.3</Version>
+    <Version>1.1.4</Version>
     <Authors>MRSOLDZ.STUDIO</Authors>
     <Product>NOTHING AUDIO HUB</Product>
   </PropertyGroup>

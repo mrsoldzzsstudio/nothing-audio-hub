@@ -33,7 +33,7 @@ function Test-IsAdmin {
     return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
-Write-Host "NOTHING AUDIO HUB v1.1.3 — Equalizer APO Bridge Utility (MRSOLDZ.STUDIO)" -ForegroundColor White
+Write-Host "NOTHING AUDIO HUB v1.1.4 — Equalizer APO Bridge Utility (MRSOLDZ.STUDIO)" -ForegroundColor White
 
 if (-not (Test-Path $ApoConfigDir) -or -not (Test-Path $MainConfig)) {
     Write-Error "Equalizer APO config directory not found at '$ApoConfigDir'. Install Equalizer APO first (https://sourceforge.net/projects/equalizerapo/)."
@@ -83,7 +83,7 @@ if (-not [string]::IsNullOrWhiteSpace($PresetFile)) {
     Write-Host "[OK] Loaded preset into $IncludeFile" -ForegroundColor Green
 } elseif (-not (Test-Path $IncludeFile)) {
     @"
-# NOTHING AUDIO HUB v1.0 — Active Parametric EQ Include
+# NOTHING AUDIO HUB v1.1.4 — Active Parametric EQ Include
 # Author: MRSOLDZ.STUDIO
 Preamp: 0.0 dB
 "@ | Set-Content -Path $IncludeFile -Encoding UTF8

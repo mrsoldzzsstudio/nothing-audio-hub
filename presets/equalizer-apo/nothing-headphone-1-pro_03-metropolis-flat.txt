@@ -1,5 +1,5 @@
 # =====================================================================
-# NOTHING AUDIO HUB v1.1 — Equalizer APO Parametric EQ Profile
+# NOTHING AUDIO HUB v1.1.4 — Equalizer APO Parametric EQ Profile
 # Author: MRSOLDZ.STUDIO (Independent Community Project)
 # Device: Nothing Headphone (1) Pro (Over-Ear | 3-Driver: 40mm Bass (20Hz-10kHz) + PEN (5-15kHz) + xMEMS (10-40kHz))
 # Preset: 03 METROPOLIS FLAT

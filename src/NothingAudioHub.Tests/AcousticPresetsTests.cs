@@ -27,7 +27,7 @@ public sealed class AcousticPresetsTests
     }
 
     [Fact]
-    public void All15CommunityPresets_MatchExactRosterAndHaveClipFreePreamp()
+    public void All16CommunityPresets_MatchExactRosterAndHaveClipFreePreamp()
     {
         var expectedByModel = new Dictionary<string, string[]>
         {
@@ -37,7 +37,8 @@ public sealed class AcousticPresetsTests
                 "DMS / LTT LABS",
                 "HARMAN (1)",
                 "SEROTONIN (1)",
-                "V14 ULTIMATE"
+                "V14 ULTIMATE",
+                "GAME"
             },
             ["headphone-1-pro"] = new[]
             {
@@ -63,16 +64,16 @@ public sealed class AcousticPresetsTests
         foreach (var device in _db.Devices)
         {
             Assert.True(expectedByModel.TryGetValue(device.Id, out var expectedNames));
-            Assert.Equal(5, device.Presets.Count);
+            Assert.Equal(expectedNames!.Length, device.Presets.Count);
             Assert.True(device.StockFrequencyResponse.Count >= 17, $"{device.Name} missing B&K 5128 points.");
 
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < expectedNames.Length; i++)
             {
                 var preset = device.Presets[i];
                 totalPresets++;
 
                 Assert.Equal($"0{i + 1}", preset.Code);
-                Assert.Equal(expectedNames![i], preset.Name);
+                Assert.Equal(expectedNames[i], preset.Name);
                 Assert.False(string.IsNullOrWhiteSpace(preset.AcousticDescription));
                 Assert.Equal(8, preset.Bands.Count);
 
@@ -99,7 +100,7 @@ public sealed class AcousticPresetsTests
             }
         }
 
-        Assert.Equal(15, totalPresets);
+        Assert.Equal(16, totalPresets);
     }
 
     [Fact]

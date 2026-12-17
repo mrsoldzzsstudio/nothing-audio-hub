@@ -80,7 +80,7 @@ public partial class App : Application
         _trayIcon = new Forms.NotifyIcon
         {
             Visible = true,
-            Text = "NOTHING AUDIO HUB v1.1.3"
+            Text = "NOTHING AUDIO HUB v1.1.4"
         };
 
         var menu = new Forms.ContextMenuStrip
@@ -88,7 +88,7 @@ public partial class App : Application
             DropShadowEnabled = true
         };
 
-        menu.Items.Add("Open NOTHING AUDIO HUB v1.1.3", null, (_, _) => ShowPopoverWindow());
+        menu.Items.Add("Open NOTHING AUDIO HUB v1.1.4", null, (_, _) => ShowPopoverWindow());
         menu.Items.Add(new Forms.ToolStripSeparator());
 
         _ancSubMenu = new Forms.ToolStripMenuItem("Noise Control");

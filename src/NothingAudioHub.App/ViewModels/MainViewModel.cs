@@ -90,8 +90,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     {
         _dispatcher = Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
         _logger = new DiagnosticLogger();
-        _logger.EnsureLogFileExists("NOTHING AUDIO HUB v1.1.3");
-        _logger.LogInfo("APP", "Starting NOTHING AUDIO HUB v1.1.3.");
+        _logger.EnsureLogFileExists("NOTHING AUDIO HUB v1.1.4");
+        _logger.LogInfo("APP", "Starting NOTHING AUDIO HUB v1.1.4.");
 
         _repository = new AcousticProfileRepository();
         _apoBridge = new EqualizerApoBridge();
@@ -395,8 +395,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
 
     public EqPreset ActivePreset => _activePreset;
 
+    public bool ShowFeaturedPrimaryPreset => Presets.Count % 2 == 1;
     public PresetCardItem? PrimaryPreset => Presets.Count > 0 ? Presets[0] : null;
     public IEnumerable<PresetCardItem> SecondaryPresets => Presets.Skip(1);
+    public IEnumerable<PresetCardItem> GridPresets => ShowFeaturedPrimaryPreset ? Presets.Skip(1) : Presets;
 
     public string ActivePresetTitle => _isCustomModified ? $"CUSTOM ({_activePreset.Name})" : _activePreset.DisplayTitle;
     public string ActiveAcousticDescription => _isCustomModified
@@ -557,8 +559,10 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
         OnPropertyChanged(nameof(IsHeadphone1ProSelected));
         OnPropertyChanged(nameof(IsHeadphone1Selected));
         OnPropertyChanged(nameof(IsEar3Selected));
+        OnPropertyChanged(nameof(ShowFeaturedPrimaryPreset));
         OnPropertyChanged(nameof(PrimaryPreset));
         OnPropertyChanged(nameof(SecondaryPresets));
+        OnPropertyChanged(nameof(GridPresets));
         OnPropertyChanged(nameof(DeviceSpecsLine));
         OnPropertyChanged(nameof(LabScoresLine));
 
@@ -756,7 +760,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     {
         try
         {
-            _logger.EnsureLogFileExists("NOTHING AUDIO HUB v1.1.3");
+            _logger.EnsureLogFileExists("NOTHING AUDIO HUB v1.1.4");
             Process.Start(new ProcessStartInfo(_logger.LogFilePath) { UseShellExecute = true });
         }
         catch

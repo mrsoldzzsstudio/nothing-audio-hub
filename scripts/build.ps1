@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    Builds, tests, publishes, and packages NOTHING AUDIO HUB v1.1.3 for Windows (win-x64).
+    Builds, tests, publishes, and packages NOTHING AUDIO HUB v1.1.4 for Windows (win-x64).
 .DESCRIPTION
     Compiles the .NET 8 WPF desktop app as a self-contained single-file executable,
-    runs the full xUnit verification suite, and creates NOTHING-AUDIO-HUB-Windows-v1.1.3.zip.
+    runs the full xUnit verification suite, and creates NOTHING-AUDIO-HUB-Windows-v1.1.4.zip.
 .EXAMPLE
     .\scripts\build.ps1
     .\scripts\build.ps1 -FrameworkDependent
@@ -12,7 +12,7 @@
 param(
     [switch]$FrameworkDependent,
     [switch]$SkipTests,
-    [string]$Version = "1.1.3"
+    [string]$Version = "1.1.4"
 )
 
 $ErrorActionPreference = "Stop"

@@ -30,12 +30,38 @@ public sealed class EqualizerApoBridgeTests : IDisposable
 
         string content = EqualizerApoBridge.GenerateApoConfigContent(device, preset.DisplayTitle, preset.Bands, preset.AcousticDescription);
 
-        Assert.Contains("NOTHING AUDIO HUB v1.1", content);
+        Assert.Contains("NOTHING AUDIO HUB v1.1.4", content);
         Assert.Contains("MRSOLDZ.STUDIO", content);
         Assert.Contains("Preamp: -3.0 dB", content);
         Assert.Contains("Filter 1: ON LSC Fc 65 Hz Gain -0.8 dB Q 0.71", content);
         Assert.Contains("Filter 5: ON PK Fc 4000 Hz Gain 3.6 dB Q 4.50", content);
         Assert.Contains("Filter 8: ON HSC Fc 12500 Hz Gain 0.8 dB Q 0.71", content);
+    }
+
+    [Fact]
+    public void Headphone1_GamePreset_GeneratesExactLscHscFiltersAndPreamp()
+    {
+        var hp1 = _db.Devices.Single(d => d.Id == "headphone-1");
+        Assert.Equal(6, hp1.Presets.Count);
+        var game = hp1.Presets[5];
+
+        Assert.Equal("06", game.Code);
+        Assert.Equal("GAME", game.Name);
+        Assert.Equal(-5.3, game.PreampDb);
+        Assert.Equal(-5.3, BiquadCalculator.ComputeRequiredPreampDb(game.Bands));
+
+        string content = EqualizerApoBridge.GenerateApoConfigContent(hp1, game.DisplayTitle, game.Bands, game.AcousticDescription);
+        Assert.Contains("NOTHING AUDIO HUB v1.1.4", content);
+        Assert.Contains("# Preset: 06 GAME", content);
+        Assert.Contains("Preamp: -5.3 dB", content);
+        Assert.Contains("Filter 1: ON LSC Fc 85 Hz Gain -5.2 dB Q 0.71", content);
+        Assert.Contains("Filter 2: ON PK Fc 240 Hz Gain -0.4 dB Q 1.40", content);
+        Assert.Contains("Filter 3: ON PK Fc 450 Hz Gain 1.6 dB Q 1.30", content);
+        Assert.Contains("Filter 4: ON PK Fc 1000 Hz Gain -1.2 dB Q 1.40", content);
+        Assert.Contains("Filter 5: ON PK Fc 2400 Hz Gain 2.5 dB Q 1.40", content);
+        Assert.Contains("Filter 6: ON PK Fc 4200 Hz Gain 4.5 dB Q 1.80", content);
+        Assert.Contains("Filter 7: ON PK Fc 7500 Hz Gain -1.6 dB Q 2.20", content);
+        Assert.Contains("Filter 8: ON HSC Fc 10500 Hz Gain 4.4 dB Q 0.71", content);
     }
 
     [Fact]
@@ -119,7 +145,7 @@ public sealed class EqualizerApoBridgeTests : IDisposable
     }
 
     [Fact]
-    public void StandaloneApoPresetFiles_All15ExistAndMatchBridgeGenerator()
+    public void StandaloneApoPresetFiles_All16ExistAndMatchBridgeGenerator()
     {
         // Locate repository root relative to test assembly bin directory
         string? dir = AppContext.BaseDirectory;
@@ -137,7 +163,7 @@ public sealed class EqualizerApoBridgeTests : IDisposable
 
         Assert.NotNull(presetsDir);
         var txtFiles = Directory.GetFiles(presetsDir!, "*.txt");
-        Assert.Equal(15, txtFiles.Length);
+        Assert.Equal(16, txtFiles.Length);
 
         foreach (var device in _db.Devices)
         {

@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:NothingAudioHub.App.Controls"
         xmlns:vm="clr-namespace:NothingAudioHub.App.ViewModels"
-        Title="NOTHING AUDIO HUB v1.1.3"
+        Title="NOTHING AUDIO HUB v1.1.4"
         Width="{Binding WindowTargetWidth, Mode=OneWay}"
         Height="680"
         WindowStyle="None"
@@ -37,7 +37,7 @@
                     <RowDefinition Height="Auto" /> <!-- 1: Smart Context Notice -->
                     <RowDefinition Height="Auto" /> <!-- 2: Noise Control Module -->
                     <RowDefinition Height="*" />    <!-- 3: Lab FR Graph (guaranteed full height & unclipped labels) -->
-                    <RowDefinition Height="Auto" /> <!-- 4: 5 Community Presets (locked uniform heights) -->
+                    <RowDefinition Height="Auto" /> <!-- 4: Community EQ Presets (locked uniform heights) -->
                     <RowDefinition Height="Auto" /> <!-- 5: Footer Utility Row -->
                 </Grid.RowDefinitions>
 
@@ -88,7 +88,7 @@
                                         Style="{StaticResource NothingSignatureButtonStyle}"
                                         Margin="6,0,0,0"
                                         VerticalAlignment="Center"
-                                        ToolTip="About NOTHING AUDIO HUB v1.1.3 by MRSOLDZ.STUDIO" />
+                                        ToolTip="About NOTHING AUDIO HUB v1.1.4 by MRSOLDZ.STUDIO" />
                             </StackPanel>
                         </StackPanel>
 
@@ -388,7 +388,7 @@
                     </Grid>
                 </Border>
 
-                <!-- 4. FIVE COMMUNITY EQ PRESETS (Uniform 36px cards; red code ONLY on active card) -->
+                <!-- 4. COMMUNITY EQ PRESETS (5 presets: 1 + 2x2; 6 presets on Headphone (1): 2x3; uniform 36px cards, zero empty slots) -->
                 <Border Grid.Row="4" Style="{StaticResource NothingCardStyle}" Padding="10,7" Margin="0,0,0,6">
                     <StackPanel>
                         <Grid Margin="0,0,0,5">
@@ -422,8 +422,9 @@
                             </StackPanel>
                         </Grid>
 
-                        <!-- Primary Preset 01 (Uniform 36px height; code turns Red ONLY when active) -->
+                        <!-- Featured Primary Preset 01 (Shown for 5-preset models so 02-05 form a clean 2x2 grid with no empty slot) -->
                         <RadioButton GroupName="EqPresetGroup"
+                                     Visibility="{Binding DataContext.ShowFeaturedPrimaryPreset, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"
                                      DataContext="{Binding PrimaryPreset}"
                                      IsChecked="{Binding IsSelected, Mode=OneWay}"
                                      Command="{Binding DataContext.SelectPresetCommand, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -443,11 +444,11 @@
                             </StackPanel>
                         </RadioButton>
 
-                        <!-- Presets 02-05 (Clean 2x2 Tactile Grid, strictly uniform 36px height) -->
-                        <ItemsControl ItemsSource="{Binding SecondaryPresets}">
+                        <!-- 2-Column Tactile Grid (2x2 for 5-preset models, 2x3 for 6-preset Headphone (1); strictly uniform 36px height) -->
+                        <ItemsControl ItemsSource="{Binding GridPresets}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <UniformGrid Columns="2" Rows="2" />
+                                    <UniformGrid Columns="2" />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
@@ -896,7 +897,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <controls:MrsoldzLogo Height="52" HorizontalAlignment="Left" />
-                                <TextBlock Text="NOTHING AUDIO HUB  v1.1.3"
+                                <TextBlock Text="NOTHING AUDIO HUB  v1.1.4"
                                            FontFamily="{StaticResource MonoFont}"
                                            FontSize="9.5"
                                            FontWeight="SemiBold"
