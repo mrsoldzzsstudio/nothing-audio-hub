@@ -1,6 +1,11 @@
 using System.Drawing;
+using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
 using NothingAudioHub.App.Hardware;
 using NothingAudioHub.App.ViewModels;
 using NothingAudioHub.Core.Models;
@@ -80,7 +85,7 @@ public partial class App : Application
         _trayIcon = new Forms.NotifyIcon
         {
             Visible = true,
-            Text = "NOTHING AUDIO HUB v1.1.4"
+            Text = "NOTHING AUDIO HUB v1.1.5"
         };
 
         var menu = new Forms.ContextMenuStrip
@@ -88,7 +93,7 @@ public partial class App : Application
             DropShadowEnabled = true
         };
 
-        menu.Items.Add("Open NOTHING AUDIO HUB v1.1.4", null, (_, _) => ShowPopoverWindow());
+        menu.Items.Add("Open NOTHING AUDIO HUB v1.1.5", null, (_, _) => ShowPopoverWindow());
         menu.Items.Add(new Forms.ToolStripSeparator());
 
         _ancSubMenu = new Forms.ToolStripMenuItem("Noise Control");
@@ -218,10 +223,69 @@ public partial class App : Application
     private void ShowPopoverWindow()
     {
         if (_mainWindow is null) return;
+        _mainWindow.SizeToContent = SizeToContent.Width;
         _mainWindow.PositionAboveTaskbar();
         _mainWindow.Show();
+        LogPopoverWindowMetrics("after Show");
         _mainWindow.Activate();
+        _mainWindow.Dispatcher.BeginInvoke(
+            DispatcherPriority.Render,
+            () =>
+            {
+                if (_mainWindow is not null && _mainWindow.IsVisible)
+                    LogPopoverWindowMetrics("after Render");
+            });
     }
+
+    private void LogPopoverWindowMetrics(string stage)
+    {
+        if (_mainWindow is null || _viewModel is null) return;
+
+        var inv = CultureInfo.InvariantCulture;
+        var hwnd = new WindowInteropHelper(_mainWindow).Handle;
+        var dpi = VisualTreeHelper.GetDpi(_mainWindow);
+        var workArea = SystemParameters.WorkArea;
+
+        string rectSummary;
+        if (hwnd == IntPtr.Zero)
+        {
+            rectSummary = "GetWindowRect=unavailable (HWND=0)";
+        }
+        else if (GetWindowRect(hwnd, out var rect))
+        {
+            int pxW = rect.Right - rect.Left;
+            int pxH = rect.Bottom - rect.Top;
+            double dipW = dpi.DpiScaleX > 0 ? pxW / dpi.DpiScaleX : double.NaN;
+            double dipH = dpi.DpiScaleY > 0 ? pxH / dpi.DpiScaleY : double.NaN;
+            rectSummary = string.Create(
+                inv,
+                $"GetWindowRect=({rect.Left},{rect.Top},{rect.Right},{rect.Bottom}) pxSize={pxW}x{pxH} dipSize={dipW:F2}x{dipH:F2} dpiScale={dpi.DpiScaleX:F3}x{dpi.DpiScaleY:F3}");
+        }
+        else
+        {
+            int err = Marshal.GetLastWin32Error();
+            rectSummary = $"GetWindowRect=FAILED(Win32={err})";
+        }
+
+        string msg = string.Create(
+            inv,
+            $"ShowPopoverWindow ({stage}): Width={_mainWindow.Width:F2}, ActualWidth={_mainWindow.ActualWidth:F2}, Height={_mainWindow.Height:F2}, ActualHeight={_mainWindow.ActualHeight:F2}, SizeToContent={_mainWindow.SizeToContent}, TargetWidth={_viewModel.WindowTargetWidth:F2}, PeqOpen={_viewModel.IsPeqDrawerOpen}, Left={_mainWindow.Left:F2}, Top={_mainWindow.Top:F2}, {rectSummary}, WorkArea=({workArea.Left:F0},{workArea.Top:F0},{workArea.Right:F0},{workArea.Bottom:F0})");
+
+        _viewModel.Logger.LogInfo("WINDOW", msg);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeRect
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetWindowRect(IntPtr hWnd, out NativeRect lpRect);
 
     public async Task ExitApplicationAsync()
     {

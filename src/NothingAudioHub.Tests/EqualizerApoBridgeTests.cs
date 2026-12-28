@@ -30,7 +30,7 @@ public sealed class EqualizerApoBridgeTests : IDisposable
 
         string content = EqualizerApoBridge.GenerateApoConfigContent(device, preset.DisplayTitle, preset.Bands, preset.AcousticDescription);
 
-        Assert.Contains("NOTHING AUDIO HUB v1.1.4", content);
+        Assert.Contains("NOTHING AUDIO HUB v1.1.5", content);
         Assert.Contains("MRSOLDZ.STUDIO", content);
         Assert.Contains("Preamp: -3.0 dB", content);
         Assert.Contains("Filter 1: ON LSC Fc 65 Hz Gain -0.8 dB Q 0.71", content);
@@ -51,7 +51,7 @@ public sealed class EqualizerApoBridgeTests : IDisposable
         Assert.Equal(-5.3, BiquadCalculator.ComputeRequiredPreampDb(game.Bands));
 
         string content = EqualizerApoBridge.GenerateApoConfigContent(hp1, game.DisplayTitle, game.Bands, game.AcousticDescription);
-        Assert.Contains("NOTHING AUDIO HUB v1.1.4", content);
+        Assert.Contains("NOTHING AUDIO HUB v1.1.5", content);
         Assert.Contains("# Preset: 06 GAME", content);
         Assert.Contains("Preamp: -5.3 dB", content);
         Assert.Contains("Filter 1: ON LSC Fc 85 Hz Gain -5.2 dB Q 0.71", content);

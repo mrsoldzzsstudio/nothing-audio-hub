@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:NothingAudioHub.App.Controls"
         xmlns:vm="clr-namespace:NothingAudioHub.App.ViewModels"
-        Title="NOTHING AUDIO HUB v1.1.4"
-        Width="{Binding WindowTargetWidth, Mode=OneWay}"
+        Title="NOTHING AUDIO HUB v1.1.5"
+        SizeToContent="Width"
         Height="680"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -88,7 +88,7 @@
                                         Style="{StaticResource NothingSignatureButtonStyle}"
                                         Margin="6,0,0,0"
                                         VerticalAlignment="Center"
-                                        ToolTip="About NOTHING AUDIO HUB v1.1.4 by MRSOLDZ.STUDIO" />
+                                        ToolTip="About NOTHING AUDIO HUB v1.1.5 by MRSOLDZ.STUDIO" />
                             </StackPanel>
                         </StackPanel>
 
@@ -301,7 +301,7 @@
                                           Command="{Binding SetAncLevelCommand}"
                                           CommandParameter="High"
                                           Style="{StaticResource NothingCompactPillToggleStyle}"
-                                          MinHeight="22"
+                                          MinHeight="24"
                                           Padding="8,3"
                                           Margin="0,0,3,0" />
                             <ToggleButton Content="MID"
@@ -310,7 +310,7 @@
                                           Command="{Binding SetAncLevelCommand}"
                                           CommandParameter="Mid"
                                           Style="{StaticResource NothingCompactPillToggleStyle}"
-                                          MinHeight="22"
+                                          MinHeight="24"
                                           Padding="8,3"
                                           Margin="2,0,2,0" />
                             <ToggleButton Content="LOW"
@@ -319,7 +319,7 @@
                                           Command="{Binding SetAncLevelCommand}"
                                           CommandParameter="Low"
                                           Style="{StaticResource NothingCompactPillToggleStyle}"
-                                          MinHeight="22"
+                                          MinHeight="24"
                                           Padding="8,3"
                                           Margin="2,0,2,0" />
                             <ToggleButton Content="ADAPTIVE"
@@ -328,7 +328,7 @@
                                           Command="{Binding SetAncLevelCommand}"
                                           CommandParameter="Adaptive"
                                           Style="{StaticResource NothingCompactPillToggleStyle}"
-                                          MinHeight="22"
+                                          MinHeight="24"
                                           Padding="8,3"
                                           Margin="3,0,0,0" />
                         </UniformGrid>
@@ -897,7 +897,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <controls:MrsoldzLogo Height="52" HorizontalAlignment="Left" />
-                                <TextBlock Text="NOTHING AUDIO HUB  v1.1.4"
+                                <TextBlock Text="NOTHING AUDIO HUB  v1.1.5"
                                            FontFamily="{StaticResource MonoFont}"
                                            FontSize="9.5"
                                            FontWeight="SemiBold"

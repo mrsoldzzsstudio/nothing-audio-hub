@@ -82,6 +82,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     public event EventHandler<DeviceProfile>? ActiveDeviceChanged;
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    public DiagnosticLogger Logger => _logger;
+
     public ObservableCollection<PresetCardItem> Presets { get; } = new();
     public ObservableCollection<PeqBandViewModel> PeqBands { get; } = new();
     public ObservableCollection<UserPresetRecord> SavedUserPresets { get; } = new();
@@ -90,8 +92,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     {
         _dispatcher = Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
         _logger = new DiagnosticLogger();
-        _logger.EnsureLogFileExists("NOTHING AUDIO HUB v1.1.4");
-        _logger.LogInfo("APP", "Starting NOTHING AUDIO HUB v1.1.4.");
+        _logger.EnsureLogFileExists("NOTHING AUDIO HUB v1.1.5");
+        _logger.LogInfo("APP", "Starting NOTHING AUDIO HUB v1.1.5.");
 
         _repository = new AcousticProfileRepository();
         _apoBridge = new EqualizerApoBridge();
@@ -760,7 +762,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     {
         try
         {
-            _logger.EnsureLogFileExists("NOTHING AUDIO HUB v1.1.4");
+            _logger.EnsureLogFileExists("NOTHING AUDIO HUB v1.1.5");
             Process.Start(new ProcessStartInfo(_logger.LogFilePath) { UseShellExecute = true });
         }
         catch

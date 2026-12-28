@@ -62,7 +62,7 @@ public sealed class DiagnosticLogger
         return sanitized;
     }
 
-    public void EnsureLogFileExists(string versionBanner = "NOTHING AUDIO HUB v1.1.4")
+    public void EnsureLogFileExists(string versionBanner = "NOTHING AUDIO HUB v1.1.5")
     {
         lock (_sync)
         {

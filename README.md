@@ -1,4 +1,4 @@
-# NOTHING AUDIO HUB v1.1.4
+# NOTHING AUDIO HUB v1.1.5
 
 **By MRSOLDZ.STUDIO** · [Instagram](https://instagram.com/mrsoldz.studio) · [Pinterest](https://www.pinterest.com/mrsoldzstudio/)
 
@@ -8,7 +8,7 @@ A minimal, native Windows 10/11 desktop companion and lab-calibrated Parametric 
 
 ## Download
 
-- **Pre-built Windows (`win-x64`) release:** [Download on Gumroad](https://mrsoldzstudio.gumroad.com/l/nothing-audio-hub) (`NOTHING-AUDIO-HUB-Windows-v1.1.4.zip` — self-contained single-file `NothingAudioHub.exe`, no separate .NET runtime required).
+- **Pre-built Windows (`win-x64`) release:** [Download on Gumroad](https://mrsoldzstudio.gumroad.com/l/nothing-audio-hub) (`NOTHING-AUDIO-HUB-Windows-v1.1.5.zip` — self-contained single-file `NothingAudioHub.exe`, no separate .NET runtime required).
 - **Windows SmartScreen note:** `NothingAudioHub.exe` is currently **unsigned**, so Windows SmartScreen may display a warning on first launch. Click **More info → Run anyway** to start the app, or build directly from this repository with `.NET 8 SDK`.
 - **Diagnostic log:** Open **About (`i`) → Open Log** inside the app to view `%LOCALAPPDATA%\NothingAudioHub\log.txt` (records detected device names, transports tried, error codes, and raw reply frames; Bluetooth MAC addresses are never logged).
 
@@ -20,12 +20,13 @@ If this app is useful to you, you can support future updates: https://buymeacoff
 
 ---
 
-## What's New in v1.1.4
+## What's New in v1.1.5
 
-- **New `06 GAME` Preset (Headphone (1) Only):** Added an 8-band gaming preset (`Preamp: -5.3 dB`) for **Nothing Headphone (1)** that reduces low-end bass and lifts upper mids and treble so footsteps and fine detail are easier to pick out, exported with `LSC` / `HSC` Q-factor shelf syntax matching the macOS version.
-- **Clean 2×3 Preset Grid for Headphone (1):** Headphone (1)'s 6 presets render in a balanced 2×3 grid with zero empty slots and identical vertical height (keeping the FR graph unclipped in both Carbon Dark and Paper Light), while **Headphone (1) Pro** and **Ear (3)** keep their 5-preset 1 + 2×2 layout.
+- **Popover Width Fix (Dual-Monitor Black Bar):** Fixed the popover window opening much wider than its content and extending as a black bar across a second monitor by switching the borderless window to `SizeToContent="Width"` and enforcing it whenever the popover reopens from the system tray.
+- **ANC Level Button Clipping Fix:** Fixed clipped bottom borders on the `HIGH` / `MID` / `LOW` / `ADAPTIVE` ANC level buttons under Windows display scaling (e.g., 125%).
 
-### Included from v1.1.2 / v1.1.3
+### Included from v1.1.2 – v1.1.4
+- **v1.1.4 (`06 GAME` Preset & 2×3 Grid):** Added an 8-band `06 GAME` preset (`Preamp: -5.3 dB`) for **Nothing Headphone (1)** with `LSC` / `HSC` Q-factor shelf syntax and a balanced 2×3 preset grid for Headphone (1)'s 6 presets (keeping the 5-preset 1 + 2×2 layout on Headphone (1) Pro and Ear (3)).
 - **v1.1.3 (UI & Copy Polish):** Full-height unclipped B&K 5128 FR graph in all notice states, disabled unselected hardware controls when offline, single dot-matrix battery readout in the header, WCAG AA Paper Light contrast, Carbon/Paper themed tray context menu, clearer `"Headphone not connected"` vs. busy control channel notices, and plain `"Headphone (1) Pro support is in beta."` copy.
 - **v1.1.2 (Headphone (1) Pro Beta Transport, Handshake & Diagnostics):** RFCOMM-first with BLE GATT secondary fallback for Headphone (1) Pro (BETA — untested on real 1 Pro hardware), Flat EQ switch handling over RFCOMM, verified connection handshake, honest `—` Preview placeholders, MAC-free diagnostic log (`About (i) → Open Log`), and tray working-set trimming.
 
@@ -79,7 +80,7 @@ Every preset is also bundled as a ready-to-use standalone Equalizer APO `.txt` f
 
 ## Installation & Quick Start (Windows 10/11)
 
-1. Download **`NOTHING-AUDIO-HUB-Windows-v1.1.4.zip`** from [Gumroad](https://mrsoldzstudio.gumroad.com/l/nothing-audio-hub) and extract it to any folder (e.g., `C:\Tools\NothingAudioHub\`).
+1. Download **`NOTHING-AUDIO-HUB-Windows-v1.1.5.zip`** from [Gumroad](https://mrsoldzstudio.gumroad.com/l/nothing-audio-hub) and extract it to any folder (e.g., `C:\Tools\NothingAudioHub\`).
 2. Launch **`NothingAudioHub.exe`** (self-contained `win-x64` single-file executable — no separate .NET runtime required). Because the `.exe` is unsigned, Windows SmartScreen may show a warning; choose **More info → Run anyway**.
 3. Click the dot-matrix battery icon in the Windows system tray to toggle the `450 × 680 px` floating popover (hiding back to the tray automatically trims working-set memory).
 4. Click the subtle `MRSOLDZ.STUDIO` signature or **`i`** button to view hardware specs, open the diagnostic log (**About (`i`) → Open Log**), toggle **Start with Windows (Tray)**, or manage the Equalizer APO bridge.
@@ -119,7 +120,7 @@ For instantaneous, zero-latency Parametric EQ over **Bluetooth, USB-C, and 3.5mm
 Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windows 10/11 (or Linux cross-compilation via `<EnableWindowsTargeting>true</EnableWindowsTargeting>`):
 
 ```powershell
-# Windows: runs all xUnit tests, publishes single-file win-x64 .exe, packages v1.1.4 zip
+# Windows: runs all xUnit tests, publishes single-file win-x64 .exe, packages v1.1.5 zip
 .\scripts\build.ps1
 ```
 
@@ -131,11 +132,11 @@ dotnet publish src/NothingAudioHub.App/NothingAudioHub.App.csproj -c Release -r 
 
 ---
 
-## Türkçe Hızlı Başlangıç (v1.1.4)
+## Türkçe Hızlı Başlangıç (v1.1.5)
 
-**NOTHING AUDIO HUB v1.1.4**, yalnızca 3 amiral gemisi Nothing ses ürünü (**Headphone (1) Pro *(BETA)***, **Headphone (1)** ve **Ear (3)**) için hazırlanmış minimal bir Windows 10/11 masaüstü aracıdır. Gerçek donanım doğrulaması yalnızca **Nothing Headphone (1)** üzerinde yapılmıştır; **Headphone (1) Pro** desteği **BETA** aşamasındadır ve henüz gerçek 1 Pro donanımında test edilmemiştir.
+**NOTHING AUDIO HUB v1.1.5**, yalnızca 3 amiral gemisi Nothing ses ürünü (**Headphone (1) Pro *(BETA)***, **Headphone (1)** ve **Ear (3)**) için hazırlanmış minimal bir Windows 10/11 masaüstü aracıdır. Gerçek donanım doğrulaması yalnızca **Nothing Headphone (1)** üzerinde yapılmıştır; **Headphone (1) Pro** desteği **BETA** aşamasındadır ve henüz gerçek 1 Pro donanımında test edilmemiştir.
 
-1. **İndirme & Çalıştırma:** [Gumroad](https://mrsoldzstudio.gumroad.com/l/nothing-audio-hub) üzerinden **`NOTHING-AUDIO-HUB-Windows-v1.1.4.zip`** arşivini indirip bir klasöre çıkarın ve **`NothingAudioHub.exe`** dosyasını başlatın (ek .NET kurulumu gerekmez). `.exe` dosyası imzasız olduğu için Windows SmartScreen uyarısı çıkabilir; **Ek bilgi → Yine de çalıştır** (*More info → Run anyway*) seçeneğini kullanın.
+1. **İndirme & Çalıştırma:** [Gumroad](https://mrsoldzstudio.gumroad.com/l/nothing-audio-hub) üzerinden **`NOTHING-AUDIO-HUB-Windows-v1.1.5.zip`** arşivini indirip bir klasöre çıkarın ve **`NothingAudioHub.exe`** dosyasını başlatın (ek .NET kurulumu gerekmez). `.exe` dosyası imzasız olduğu için Windows SmartScreen uyarısı çıkabilir; **Ek bilgi → Yine de çalıştır** (*More info → Run anyway*) seçeneğini kullanın.
 2. **Bluetooth & Tanılama Günlüğü:** Kulaklığınızı Windows Bluetooth ayarlarından eşleştirin. **Headphone (1) Pro (BETA)** önce **RFCOMM** (SDP UUID + kanal 15 yedek), yalnızca başarısız olursa ikincil olarak **BLE GATT** üzerinden bağlanır ve gerçek bir yanıt almadan bağlı görünmez. Sorun giderme için **Hakkında (`i`) → Open Log** ile `%LOCALAPPDATA%\NothingAudioHub\log.txt` dosyasını açabilirsiniz (Bluetooth MAC adresleri kaydedilmez).
 3. **16 Topluluk EQ Profili & Equalizer APO:**
    - [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) yazılımını kurun (uygulama içindeki **`GET EQUALIZER APO`** butonundan doğrudan açabilirsiniz).
